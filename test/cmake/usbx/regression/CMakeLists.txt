@@ -612,6 +612,11 @@ set(ux_class_ccid_test_cases
     ${SOURCE_DIR}/usbx_uxe_device_ccid_test.c
 )
 
+set(ux_class_cdc_ncm_test_cases
+    ${SOURCE_DIR}/usbx_device_class_cdc_ncm_ntb16_test.c
+    ${SOURCE_DIR}/usbx_device_class_cdc_ncm_basic_test.c
+)
+
 set(ux_basic_test_cases
     ${SOURCE_DIR}/usbx_class_device_enumeration_test.c
     ${SOURCE_DIR}/usbx_class_interface_enumeration_test.c
@@ -697,6 +702,7 @@ elseif(NOT (CMAKE_BUILD_TYPE MATCHES "standalone.*"))
         ${ux_class_audio_test_cases}
         ${ux_class_rndis_test_cases}
         ${ux_class_cdc_ecm_test_cases}
+        ${ux_class_cdc_ncm_test_cases}
         ${ux_class_hid_test_cases}
         ${ux_class_video_test_cases}
         ${ux_class_storage_test_cases}

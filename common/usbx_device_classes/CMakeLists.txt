@@ -81,6 +81,20 @@ target_sources(${PROJECT_NAME} PRIVATE
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ecm_interrupt_thread.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ecm_uninitialize.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ecm_write.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_activate.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_bulkin_thread.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_bulkout_thread.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_change.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_control_request.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_deactivate.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_entry.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_function_reset.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_initialize.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_interrupt_thread.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_ntb16_build.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_ntb16_parse.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_uninitialize.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_cdc_ncm_write.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_dfu_activate.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_dfu_control_request.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_device_class_dfu_deactivate.c
