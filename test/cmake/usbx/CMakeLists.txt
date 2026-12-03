@@ -523,6 +523,7 @@ endif()
 # Remove files not compatible with optimized build
 set(UX_OPTIMIZED_EXCLUDES
   ux_device_class_rndis # buffer smaller than message size
+  ux_device_class_cdc_ncm # buffer smaller than NTB size
 )
 if(CMAKE_BUILD_TYPE STREQUAL "optimized_build")
   get_target_property(test_utility_SOURCES_LIST test_utility SOURCES)
