@@ -525,6 +525,8 @@ static ULONG regular_memory_free(VOID)
     return(_ux_system -> ux_system_memory_byte_pool[UX_MEMORY_BYTE_POOL_REGULAR] -> ux_byte_pool_available);
 }
 
+static VOID network_driver_full_test(UX_SLAVE_CLASS_COMMAND *command);
+
 /* Entry commands that are not handled, and initialization failures: each failure is reported
    and frees what was allocated before it.  */
 static VOID entry_and_initialize_errors_test(VOID)
@@ -607,7 +609,49 @@ const ULONG             memory_fail_levels[] = {
         UX_TEST_ASSERT(regular_memory_free() == memory_free);
     }
 
+    network_driver_full_test(&command);
+
     ux_test_unignore_all_errors();
+}
+
+/* If no network driver instance is free, activating the data interface fails and selecting its
+   alternate setting 1 is refused instead of bringing up a link without a network handle.  */
+static VOID network_driver_full_test(UX_SLAVE_CLASS_COMMAND *command)
+{
+
+UX_DEVICE_CLASS_CDC_NCM *cdc_ncm;
+UX_SLAVE_INTERFACE      data_interface;
+UCHAR                   dummy_instances[USB_NETWORK_DEVICE_MAX_INSTANCES];
+VOID                    *dummy_handles[USB_NETWORK_DEVICE_MAX_INSTANCES];
+ULONG                   i;
+
+    stepinfo(">>>>>>>>>>>>>>>> Activate: no network driver instance free\n");
+    command -> ux_slave_class_command_request =  UX_SLAVE_CLASS_COMMAND_INITIALIZE;
+    UX_TEST_CHECK_SUCCESS(ux_device_class_cdc_ncm_entry(command));
+    cdc_ncm =  (UX_DEVICE_CLASS_CDC_NCM *) command -> ux_slave_class_command_class_ptr -> ux_slave_class_instance;
+
+    for (i = 0; i < USB_NETWORK_DEVICE_MAX_INSTANCES; i++)
+        UX_TEST_CHECK_SUCCESS(_ux_network_driver_activate(&dummy_instances[i], UX_NULL, &dummy_handles[i], 0, i));
+
+    _ux_utility_memory_set(&data_interface, 0, sizeof(data_interface));
+    data_interface.ux_slave_interface_descriptor.bInterfaceClass =  UX_DEVICE_CLASS_CDC_NCM_CLASS_COMMUNICATION_DATA;
+    command -> ux_slave_class_command_interface =  &data_interface;
+
+    command -> ux_slave_class_command_request =  UX_SLAVE_CLASS_COMMAND_ACTIVATE;
+    UX_TEST_ASSERT(ux_device_class_cdc_ncm_entry(command) == UX_ERROR);
+    UX_TEST_ASSERT(cdc_ncm -> ux_device_class_cdc_ncm_network_handle == UX_NULL);
+
+    data_interface.ux_slave_interface_descriptor.bAlternateSetting =  1;
+    command -> ux_slave_class_command_request =  UX_SLAVE_CLASS_COMMAND_CHANGE;
+    UX_TEST_ASSERT(ux_device_class_cdc_ncm_entry(command) == UX_ERROR);
+    UX_TEST_ASSERT(cdc_ncm -> ux_device_class_cdc_ncm_link_state == UX_DEVICE_CLASS_CDC_NCM_LINK_STATE_DOWN);
+
+    for (i = 0; i < USB_NETWORK_DEVICE_MAX_INSTANCES; i++)
+        UX_TEST_CHECK_SUCCESS(_ux_network_driver_deactivate(&dummy_instances[i], dummy_handles[i]));
+
+    command -> ux_slave_class_command_interface =  UX_NULL;
+    command -> ux_slave_class_command_request =  UX_SLAVE_CLASS_COMMAND_UNINITIALIZE;
+    UX_TEST_CHECK_SUCCESS(ux_device_class_cdc_ncm_entry(command));
 }
 
 /* A frame written while the link is down is released and counted as a transmit error.  */

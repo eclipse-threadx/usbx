@@ -28,7 +28,7 @@
 
 void  test_control_return(UINT status);
 
-static UCHAR    ntb[512];
+static UCHAR    ntb[2048];
 
 
 static VOID ntb_clear(VOID)
@@ -226,13 +226,52 @@ ULONG       count;
     count = ntb_parse(112, &status, datagrams, lengths, 8);
     UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 0);
 
-    stepinfo(">>>>>>>>>>>>>>>> Parse: NDP chain loop\n");
+    stepinfo(">>>>>>>>>>>>>>>> Parse: datagram of maximum Ethernet frame size\n");
+    ntb_clear();
+    nth_put(28 + 1514, 12);
+    ndp_put(12, UX_DEVICE_CLASS_CDC_NCM_NDP16_SIGNATURE_NO_CRC, 16, 0);
+    ndp_entry_put(12, 0, 28, 1514);
+    count = ntb_parse(28 + 1514, &status, datagrams, lengths, 8);
+    UX_TEST_CHECK_SUCCESS(status);
+    UX_TEST_ASSERT(count == 1 && lengths[0] == 1514);
+
+    stepinfo(">>>>>>>>>>>>>>>> Parse: datagram longer than an Ethernet frame\n");
+    ntb_clear();
+    nth_put(28 + 1515, 12);
+    ndp_put(12, UX_DEVICE_CLASS_CDC_NCM_NDP16_SIGNATURE_NO_CRC, 16, 0);
+    ndp_entry_put(12, 0, 28, 1515);
+    count = ntb_parse(28 + 1515, &status, datagrams, lengths, 8);
+    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 0);
+
+    stepinfo(">>>>>>>>>>>>>>>> Parse: datagram with CRC longer than an Ethernet frame\n");
+    ntb_clear();
+    nth_put(28 + 1519, 12);
+    ndp_put(12, UX_DEVICE_CLASS_CDC_NCM_NDP16_SIGNATURE_CRC, 16, 0);
+    ndp_entry_put(12, 0, 28, 1518);
+    count = ntb_parse(28 + 1519, &status, datagrams, lengths, 8);
+    UX_TEST_CHECK_SUCCESS(status);
+    UX_TEST_ASSERT(count == 1 && lengths[0] == 1514);
+    ndp_entry_put(12, 0, 28, 1519);
+    count = ntb_parse(28 + 1519, &status, datagrams, lengths, 8);
+    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 0);
+
+    stepinfo(">>>>>>>>>>>>>>>> Parse: NDP chain loop, datagrams are returned once\n");
     ntb_clear();
     nth_put(64, 12);
     ndp_put(12, UX_DEVICE_CLASS_CDC_NCM_NDP16_SIGNATURE_NO_CRC, 16, 12);
     ndp_entry_put(12, 0, 40, 20);
     count = ntb_parse(64, &status, datagrams, lengths, 8);
-    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == (64 / 16));
+    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 1);
+
+    stepinfo(">>>>>>>>>>>>>>>> Parse: NDP chain pointing backwards\n");
+    ntb_clear();
+    nth_put(128, 12);
+    ndp_put(12, UX_DEVICE_CLASS_CDC_NCM_NDP16_SIGNATURE_NO_CRC, 16, 28);
+    ndp_entry_put(12, 0, 60, 20);
+    ndp_put(28, UX_DEVICE_CLASS_CDC_NCM_NDP16_SIGNATURE_NO_CRC, 16, 12);
+    ndp_entry_put(28, 0, 80, 30);
+    count = ntb_parse(128, &status, datagrams, lengths, 8);
+    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 2);
 }
 
 static VOID build_tests(VOID)

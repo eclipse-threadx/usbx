@@ -125,9 +125,15 @@ ULONG                       physical_address_lsw;
         physical_address_lsw =  ((ULONG) node_id[2] << 24) | ((ULONG) node_id[3] << 16) |
                                 ((ULONG) node_id[4] << 8) | (ULONG) node_id[5];
 
-        _ux_network_driver_activate((VOID *) cdc_ncm, _ux_device_class_cdc_ncm_write,
-                                    &cdc_ncm -> ux_device_class_cdc_ncm_network_handle,
-                                    physical_address_msw, physical_address_lsw);
+        if (_ux_network_driver_activate((VOID *) cdc_ncm, _ux_device_class_cdc_ncm_write,
+                                        &cdc_ncm -> ux_device_class_cdc_ncm_network_handle,
+                                        physical_address_msw, physical_address_lsw) != UX_SUCCESS)
+        {
+
+            /* No network driver instance is free, the data interface cannot be used.  */
+            cdc_ncm -> ux_device_class_cdc_ncm_network_handle =  UX_NULL;
+            return(UX_ERROR);
+        }
     }
 
     /* If trace is enabled, register this object.  */

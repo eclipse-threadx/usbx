@@ -264,7 +264,7 @@ typedef struct UX_DEVICE_CLASS_CDC_NCM_NTB16_PARSER_STRUCT
     ULONG                                   ux_device_class_cdc_ncm_ntb16_parser_entry;
     ULONG                                   ux_device_class_cdc_ncm_ntb16_parser_ndp_end;
     ULONG                                   ux_device_class_cdc_ncm_ntb16_parser_next_ndp;
-    ULONG                                   ux_device_class_cdc_ncm_ntb16_parser_ndp_count;
+    ULONG                                   ux_device_class_cdc_ncm_ntb16_parser_ndp_index;
     ULONG                                   ux_device_class_cdc_ncm_ntb16_parser_crc_length;
     UINT                                    ux_device_class_cdc_ncm_ntb16_parser_status;
 } UX_DEVICE_CLASS_CDC_NCM_NTB16_PARSER;

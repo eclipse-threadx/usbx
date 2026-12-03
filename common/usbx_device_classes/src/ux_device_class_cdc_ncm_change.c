@@ -86,6 +86,10 @@ UX_SLAVE_ENDPOINT           *bulkout_endpoint;
     if (interface_ptr -> ux_slave_interface_descriptor.bAlternateSetting != 0)
     {
 
+        /* Without a network driver instance (activation failed) the link cannot go up.  */
+        if (cdc_ncm -> ux_device_class_cdc_ncm_network_handle == UX_NULL)
+            return(UX_ERROR);
+
         bulkin_endpoint =  UX_NULL;
         bulkout_endpoint =  UX_NULL;
         endpoint =  interface_ptr -> ux_slave_interface_first_endpoint;

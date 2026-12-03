@@ -176,6 +176,7 @@ ULONG       crc_length;
         crc_length =  parser -> ux_device_class_cdc_ncm_ntb16_parser_crc_length;
         if ((index < UX_DEVICE_CLASS_CDC_NCM_NTH16_LENGTH) ||
             (length < (UX_DEVICE_CLASS_CDC_NCM_ETHERNET_HEADER_LENGTH + crc_length)) ||
+            (length > (UX_DEVICE_CLASS_CDC_NCM_ETHERNET_MAX_FRAME_LENGTH + crc_length)) ||
             ((index + length) > parser -> ux_device_class_cdc_ncm_ntb16_parser_block_length))
         {
             parser -> ux_device_class_cdc_ncm_ntb16_parser_status =  UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR;
@@ -220,11 +221,11 @@ ULONG       ndp_length;
         ((ndp_index + UX_DEVICE_CLASS_CDC_NCM_NDP16_MIN_LENGTH) > block_length))
         return(UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR);
 
-    /* Every NDP occupies at least the minimum NDP length, more NDPs than fit
-       into the block can only be caused by a loop in the chain.  */
-    parser -> ux_device_class_cdc_ncm_ntb16_parser_ndp_count++;
-    if (parser -> ux_device_class_cdc_ncm_ntb16_parser_ndp_count > (block_length / UX_DEVICE_CLASS_CDC_NCM_NDP16_MIN_LENGTH))
+    /* Chained NDPs must follow each other forward in the block. This rules out loops,
+       which would return the datagrams of an NDP more than once.  */
+    if (ndp_index <= parser -> ux_device_class_cdc_ncm_ntb16_parser_ndp_index)
         return(UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR);
+    parser -> ux_device_class_cdc_ncm_ntb16_parser_ndp_index =  ndp_index;
 
     signature =  _ux_utility_long_get(block + ndp_index);
     if (signature == UX_DEVICE_CLASS_CDC_NCM_NDP16_SIGNATURE_NO_CRC)
