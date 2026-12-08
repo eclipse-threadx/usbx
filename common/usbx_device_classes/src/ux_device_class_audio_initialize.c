@@ -9,6 +9,8 @@
  * SPDX-License-Identifier: MIT
  **************************************************************************/
 
+// Portions of this file were generated with AI assistance.
+
 /**************************************************************************/
 /**                                                                       */
 /** USBX Component                                                        */
@@ -207,7 +209,18 @@ ULONG                                   i;
                     audio_parameter -> ux_device_class_audio_parameter_status_size);
     if (audio -> ux_device_class_audio_interrupt_buffer == UX_NULL)
     {
+#if !defined(UX_DEVICE_STANDALONE)
+
+        /* The status queue lives inside the thread stack block: release the
+           status thread resources, then the stack block itself.  */
+        _ux_device_mutex_delete(&audio -> ux_device_class_audio_status_mutex);
+        _ux_device_semaphore_delete(&audio -> ux_device_class_audio_status_semaphore);
+        _ux_device_thread_delete(&audio_class -> ux_slave_class_thread);
+        _ux_utility_memory_free(audio_class -> ux_slave_class_thread_stack);
+        audio_class -> ux_slave_class_thread_stack = UX_NULL;
+#else
         _ux_utility_memory_free(audio -> ux_device_class_audio_status_queue);
+#endif
         _ux_utility_memory_free(audio);
         return(UX_MEMORY_INSUFFICIENT);
     }
