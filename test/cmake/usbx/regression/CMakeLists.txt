@@ -580,6 +580,7 @@ set(ux_msrc_test_cases_rtos
   ${SOURCE_DIR}/usbx_msrc_81251_host_hid_report_add_fail_mem_test.c
   ${SOURCE_DIR}/usbx_msrc_81206_81225_ecm_multiple_data_reject_test.c
   ${SOURCE_DIR}/usbx_msrc_81230_host_asix_inst_free_tests.c
+  ${SOURCE_DIR}/usbx_host_asix_deactivate_link_up_empty_queue_test.c
   ${SOURCE_DIR}/usbx_msrc_81231_host_prolific_inst_free_tests.c
   ${SOURCE_DIR}/usbx_msrc_81232_host_gser_inst_free_tests.c
   ${SOURCE_DIR}/usbx_msrc_81233_host_swar_inst_free_tests.c
