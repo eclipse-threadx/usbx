@@ -9,6 +9,8 @@
 /* SPDX-License-Identifier: MIT                                            */
 /***************************************************************************/
 
+// Portions of this file were generated with AI assistance.
+
 /* This test is designed to test the simple dpump host/device class operation.  */
 
 #include <stdio.h>
@@ -98,6 +100,7 @@ static ULONG                               interaction_count;
 
 static UCHAR                               error_callback_ignore = UX_TRUE;
 static ULONG                               error_callback_counter;
+static ULONG                               memory_corrupted_counter;
 
 #define DEVICE_FRAMEWORK_LENGTH_FULL_SPEED 50
 static UCHAR device_framework_full_speed[] = {
@@ -213,6 +216,9 @@ static VOID error_callback(UINT system_level, UINT system_context, UINT error_co
 {
 
     error_callback_counter ++;
+
+    if (error_code == UX_MEMORY_CORRUPTED)
+        memory_corrupted_counter ++;
 
     if (!error_callback_ignore)
     {
@@ -668,6 +674,7 @@ UX_TRANSFER                                 *transfer_request;
 UX_DEVICE                                   *device;
 UX_SLAVE_DEVICE                             *slave_device;
 UX_SLAVE_CLASS                              *slave_class;
+ULONG                                       mem_free;
 
 
     /* Find the storage class. */
@@ -763,11 +770,26 @@ UX_SLAVE_CLASS                              *slave_class;
 
     stepinfo(">>>>>>>>>>>>>>> ux_device_class_storage_initialize - lun block length error\n");
     global_storage_parameter.ux_slave_class_storage_parameter_lun[0].ux_slave_class_storage_media_block_length = UX_SLAVE_CLASS_STORAGE_BUFFER_SIZE * 2;
+    memory_corrupted_counter = 0;
+    mem_free = _ux_system -> ux_system_memory_byte_pool[UX_MEMORY_BYTE_POOL_REGULAR] -> ux_byte_pool_available;
     status =  ux_device_stack_class_register(_ux_system_slave_class_storage_name, ux_device_class_storage_entry,
                                             1, 1, (VOID *)&global_storage_parameter);
     if (status == UX_SUCCESS)
     {
         printf("ERROR #%d: code 0x%x\n", __LINE__, status);
+        test_control_return(1);
+    }
+
+    /* The error path must free the thread stack it allocated, not report corruption.  */
+    if (memory_corrupted_counter != 0)
+    {
+        printf("ERROR #%d: memory corrupted reported %ld times\n", __LINE__, memory_corrupted_counter);
+        test_control_return(1);
+    }
+    if (mem_free != _ux_system -> ux_system_memory_byte_pool[UX_MEMORY_BYTE_POOL_REGULAR] -> ux_byte_pool_available)
+    {
+        printf("ERROR #%d: memory leak %ld -> %ld\n", __LINE__, mem_free,
+               _ux_system -> ux_system_memory_byte_pool[UX_MEMORY_BYTE_POOL_REGULAR] -> ux_byte_pool_available);
         test_control_return(1);
     }
     global_storage_parameter.ux_slave_class_storage_parameter_lun[0].ux_slave_class_storage_media_block_length = 512;
