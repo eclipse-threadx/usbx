@@ -9,6 +9,8 @@
  * SPDX-License-Identifier: MIT
  **************************************************************************/
 
+// Portions of this file were generated with AI assistance.
+
 
 /**************************************************************************/
 /**************************************************************************/
@@ -183,7 +185,10 @@ UINT                                length, length1;
 
         /* Check and free pictbridge -> ux_pictbridge_thread_stack.  */
         if (pictbridge -> ux_pictbridge_thread_stack)
+        {
             _ux_utility_memory_free(pictbridge -> ux_pictbridge_thread_stack);
+            pictbridge -> ux_pictbridge_thread_stack = UX_NULL;
+        }
 
         /* Check and free pictbridge -> ux_pictbridge_notification_semaphore.  */
         if (_ux_system_semaphore_created(&pictbridge -> ux_pictbridge_notification_semaphore))
@@ -191,11 +196,17 @@ UINT                                length, length1;
 
         /* Check and free pictbridge -> ux_pictbridge_device.  */
         if (pictbridge -> ux_pictbridge_device)
+        {
             _ux_utility_memory_free(pictbridge -> ux_pictbridge_device);
+            pictbridge -> ux_pictbridge_device = UX_NULL;
+        }
 
         /* Check and free pictbridge -> ux_pictbridge_session.  */
         if (pictbridge -> ux_pictbridge_session)
+        {
             _ux_utility_memory_free(pictbridge -> ux_pictbridge_session);
+            pictbridge -> ux_pictbridge_session = UX_NULL;
+        }
 
         /* Check and free pictbridge -> ux_pictbridge_object_host (pima_object).  */
         if (pima_object)
@@ -203,10 +214,12 @@ UINT                                length, length1;
             if (pima_object -> ux_host_class_pima_object_buffer)
                 _ux_utility_memory_free(pima_object -> ux_host_class_pima_object_buffer);
             _ux_utility_memory_free(pima_object);
+            pictbridge -> ux_pictbridge_object_host = UX_NULL;
         }
 
         /* Free pictbridge -> ux_pictbridge_storage.  */
         _ux_utility_memory_free(pictbridge -> ux_pictbridge_storage);
+        pictbridge -> ux_pictbridge_storage = UX_NULL;
 
         return(status);
     }

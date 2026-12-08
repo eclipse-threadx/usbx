@@ -9,6 +9,8 @@
  * SPDX-License-Identifier: MIT
  **************************************************************************/
 
+// Portions of this file were generated with AI assistance.
+
 
 /**************************************************************************/
 /**************************************************************************/
@@ -361,7 +363,10 @@ UX_SLAVE_CLASS_PIMA_OBJECT          *object_info;
         if (_ux_system_thread_created(&pictbridge -> ux_pictbridge_thread))
             _ux_system_thread_delete(&pictbridge -> ux_pictbridge_thread);
         if (pictbridge -> ux_pictbridge_thread_stack)
+        {
             _ux_utility_memory_free(pictbridge -> ux_pictbridge_thread_stack);
+            pictbridge -> ux_pictbridge_thread_stack = UX_NULL;
+        }
         if (_ux_system_semaphore_created(&pictbridge -> ux_pictbridge_notification_semaphore))
             _ux_system_semaphore_delete(&pictbridge -> ux_pictbridge_notification_semaphore);
         if (_ux_system_event_flags_created(&pictbridge -> ux_pictbridge_event_flags_group))
@@ -369,6 +374,7 @@ UX_SLAVE_CLASS_PIMA_OBJECT          *object_info;
         if (pictbridge -> ux_pictbridge_jobinfo.ux_pictbridge_jobinfo_object)
         {
             _ux_utility_memory_free(pictbridge -> ux_pictbridge_jobinfo.ux_pictbridge_jobinfo_object);
+            pictbridge -> ux_pictbridge_jobinfo.ux_pictbridge_jobinfo_object = UX_NULL;
         }
         if (pictbridge -> ux_pictbridge_object_client)
         {
@@ -376,11 +382,13 @@ UX_SLAVE_CLASS_PIMA_OBJECT          *object_info;
             if (object_info -> ux_device_class_pima_object_buffer)
                 _ux_utility_memory_free(object_info -> ux_device_class_pima_object_buffer);
             _ux_utility_memory_free(pictbridge -> ux_pictbridge_object_client);
+            pictbridge -> ux_pictbridge_object_client = UX_NULL;
         }
         object_info = (UX_SLAVE_CLASS_PIMA_OBJECT *)  pictbridge -> ux_pictbridge_object_host;
         if (object_info -> ux_device_class_pima_object_buffer)
             _ux_utility_memory_free(object_info -> ux_device_class_pima_object_buffer);
         _ux_utility_memory_free(pictbridge -> ux_pictbridge_object_host);
+        pictbridge -> ux_pictbridge_object_host = UX_NULL;
 
         /* Do not proceed if error.  */
         return(status);

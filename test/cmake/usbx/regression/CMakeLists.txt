@@ -622,6 +622,7 @@ set(ux_basic_test_cases
 set(ux_class_pima_test_cases
   ${SOURCE_DIR}/usbx_pima_basic_test.c
   ${SOURCE_DIR}/usbx_pictbridge_basic_test.c
+  ${SOURCE_DIR}/usbx_pictbridge_start_retry_after_error_test.c
   ${SOURCE_DIR}/usbx_uxe_device_pima_test.c
   ${SOURCE_DIR}/usbx_uxe_host_pima_test.c
 )
