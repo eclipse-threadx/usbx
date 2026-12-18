@@ -8,8 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
-
-/* Portions of this file were generated with AI assistance. */
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -69,22 +68,14 @@ UINT  _ux_utility_semaphore_get(UX_SEMAPHORE *semaphore, ULONG semaphore_signal)
 
 UINT        status;
 UX_THREAD   *my_thread;
-const CHAR  *name;
-UINT        state;
-ULONG       run_count;
 UINT        priority;
-UINT        preemption_threshold;
-ULONG       time_slice;
-UX_THREAD   *next_thread;
-UX_THREAD   *suspended_thread;
 
     /* Call TX to know my own tread.  */
     my_thread = tx_thread_identify();
 
-    /* Retrieve information about the previously created thread "my_thread." */
-    tx_thread_info_get(my_thread, &name, &state, &run_count,
-                       &priority, &preemption_threshold,
-                       &time_slice, &next_thread,&suspended_thread);
+    /* Retrieve the current thread's priority.  */
+    (VOID) tx_thread_info_get(my_thread, TX_NULL, TX_NULL, TX_NULL, &priority,
+                              TX_NULL, TX_NULL, TX_NULL, TX_NULL);
 
     /* Is this the lowest priority thread in the system trying to use TX services ? */
     if (priority > _ux_system -> ux_system_thread_lowest_priority)
