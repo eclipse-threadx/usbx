@@ -8,6 +8,7 @@
 /*                                                                         */
 /* SPDX-License-Identifier: MIT                                            */
 /***************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 /* This test simulator is designed to simulate ux_utility_ APIs for test.  */
 
@@ -88,7 +89,8 @@ static void ux_system_mutex_create_callback(UX_TEST_ACTION *action, VOID *params
 static void ux_system_mutex_get_callback(UX_TEST_ACTION *action, VOID *params);
 static void ux_system_mutex_put_callback(UX_TEST_ACTION *action, VOID *params);
 
-/* Create - 0, get - 1, put - 2 */
+/* Create - 0, get - 1, put - 2.
+   Sample the memory pools while the calling thread owns the mutex. */
 static UX_TEST_ACTION ux_system_mutex_hooks[4] = {
     {
         .usbx_function = UX_TEST_OVERRIDE_TX_MUTEX_CREATE,
@@ -102,13 +104,13 @@ static UX_TEST_ACTION ux_system_mutex_hooks[4] = {
         .usbx_function = UX_TEST_OVERRIDE_TX_MUTEX_GET,
         .mutex_ptr = UX_NULL, /* Replaced on creation callback. */
         .wait_option = TX_WAIT_FOREVER,
-        .do_after = UX_FALSE,
+        .do_after = UX_TRUE,
         .action_func = ux_system_mutex_get_callback,
     },
     {
         .usbx_function = UX_TEST_OVERRIDE_TX_MUTEX_PUT,
         .mutex_ptr = UX_NULL, /* Replaced on creation callback. */
-        .do_after = UX_TRUE,
+        .do_after = UX_FALSE,
         .action_func = ux_system_mutex_put_callback,
     },
 { 0 },
