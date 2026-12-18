@@ -1,8 +1,10 @@
 # Eclipse ThreadX USBX
 
-A high-performance USB host and device embedded stack, Eclipse ThreadX USBX is integrated with Eclipse ThreadX RTOS. Like Eclipse ThreadX RTOS, Eclipse ThreadX USBX is designed to have a small footprint and high performance, making it ideal for deeply embedded applications that require an interface with USB devices.
+Eclipse ThreadX USBX is a high-performance USB host and device stack integrated with Eclipse ThreadX RTOS. It is designed for deeply embedded applications that need a small footprint.
 
-USBX includes OTG protocol hooks, but this repository does not include a ready-to-use OTG controller driver. Switching between host and device at runtime requires controller-specific role detection, VBUS and interrupt handling, and host/device stack transitions. No i.MX RT1024 OTG integration is provided here. The regular threaded build uses ThreadX; `UX_STANDALONE` removes USBX's RTOS dependency but does not supply a FreeRTOS adapter or an OTG controller driver. See the [USBX OTG chapter](https://github.com/eclipse-threadx/rtos-docs-asciidoc/blob/main/rtos-docs/usbx/modules/ROOT/pages/usbx-host-stack-supplemental-5.adoc) for the integration requirements.
+USBX provides USB On-The-Go (OTG) protocol hooks through `UX_OTG_SUPPORT`. To switch between host and device at runtime, supply a controller integration that handles role detection, VBUS control, interrupts, and host/device stack transitions. This requirement also applies to the i.MX RT1024.
+
+The threaded build uses ThreadX. `UX_STANDALONE` lets an application run USBX independently of an RTOS. A threaded build for FreeRTOS requires a separate USBX port.
 
 Here are the key features and modules of USBX:
 
@@ -14,7 +16,7 @@ Eclipse ThreadX USBX as part of Eclipse ThreadX has been integrated to the semic
 
 We also provide [samples](https://github.com/azure-rtos/samples) using hero development boards from semiconductors you can build and test with.
 
-See [Overview of Eclipse ThreadX USBX](https://github.com/eclipse-threadx/rtos-docs-asciidoc/blob/main/rtos-docs/usbx/modules/ROOT/pages/overview-usbx.adoc) for the high-level overview.
+See [Overview of Eclipse ThreadX USBX](https://threadx.io/releases/6.5.2/usbx/main/overview-usbx.html) for the high-level overview.
 
 ## Repository Structure and Usage
 
