@@ -364,7 +364,8 @@ endif()
 
 # Coverage instrumentation (GCC/Clang only — not supported by MSVC)
 if(NOT MSVC AND (USBX_CI_COVERAGE OR CMAKE_BUILD_TYPE MATCHES ".*_coverage"))
-  target_compile_options(usbx PRIVATE -fprofile-arcs -ftest-coverage)
+  # The simulated host and device run in different threads, count their hits atomically.
+  target_compile_options(usbx PRIVATE -fprofile-arcs -ftest-coverage -fprofile-update=atomic)
   target_link_options(usbx PRIVATE -fprofile-arcs -ftest-coverage)
 endif()
 
