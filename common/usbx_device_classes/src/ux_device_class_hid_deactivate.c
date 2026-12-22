@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -88,6 +89,12 @@ UX_SLAVE_ENDPOINT          *endpoint;
     /* Terminate the transactions pending on the endpoint.  */
     if (endpoint)
         _ux_device_stack_transfer_all_request_abort(endpoint, UX_TRANSFER_BUS_RESET);
+#endif
+
+#if defined(UX_DEVICE_STANDALONE)
+
+    /* Stop sending events until the class is activated again.  */
+    hid -> ux_device_class_hid_event_state = UX_STATE_EXIT;
 #endif
 
     /* If there is a deactivate function call it.  */
