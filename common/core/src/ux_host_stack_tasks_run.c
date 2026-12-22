@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 /**************************************************************************/
 /**************************************************************************/
@@ -419,6 +420,34 @@ UX_INTERFACE    *interface_inst;
     return(UX_STATE_WAIT);
 }
 
+
+#if defined(UX_OTG_SUPPORT)
+
+/* Prepare the a_hnp_support request, return null if HNP can not be used with the device.  */
+static inline UX_TRANSFER *_ux_host_stack_enum_hnp_support_prepare(
+    UX_DEVICE *device, UX_CONFIGURATION *configuration)
+{
+UX_TRANSFER     *transfer_request;
+
+    /* HNP needs an OTG host controller and a device connected directly to its root hub.  */
+    if (((configuration -> ux_configuration_otg_capabilities & UX_OTG_HNP_SUPPORT) == 0) ||
+        (!UX_DEVICE_PARENT_IS_ROOTHUB(device)) ||
+        ((UX_DEVICE_HCD_GET(device) -> ux_hcd_otg_capabilities & UX_HCD_OTG_CAPABLE) == 0))
+        return(UX_NULL);
+
+    /* Create a transfer request for the SET_FEATURE request. No data for this request.  */
+    transfer_request = &device -> ux_device_control_endpoint.ux_endpoint_transfer_request;
+    transfer_request -> ux_transfer_request_data_pointer =      UX_NULL;
+    transfer_request -> ux_transfer_request_requested_length =  0;
+    transfer_request -> ux_transfer_request_function =          UX_SET_FEATURE;
+    transfer_request -> ux_transfer_request_type =              UX_REQUEST_OUT | UX_REQUEST_TYPE_STANDARD | UX_REQUEST_TARGET_DEVICE;
+    transfer_request -> ux_transfer_request_value =             UX_OTG_FEATURE_A_HNP_SUPPORT;
+    transfer_request -> ux_transfer_request_index =             0;
+    UX_TRANSFER_STATE_RESET(transfer_request);
+
+    return(transfer_request);
+}
+#endif
 
 static inline VOID _ux_host_stack_device_enum_run(UX_DEVICE *device)
 {
@@ -841,6 +870,30 @@ INT                     immediate_state = UX_TRUE;
                 device -> ux_device_enum_state = UX_HOST_STACK_ENUM_FAIL;
                 continue;
             }
+
+#if defined(UX_OTG_SUPPORT)
+
+            /* Inform an HNP capable device that this port supports HNP.  */
+            device -> ux_device_enum_trans =
+                    _ux_host_stack_enum_hnp_support_prepare(device, configuration);
+            device -> ux_device_enum_state = UX_HOST_STACK_ENUM_HNP_SUPPORT_WAIT;
+
+            /* Fall through.  */
+        case UX_HOST_STACK_ENUM_HNP_SUPPORT_WAIT:
+            configuration = device -> ux_device_enum_inst.configuration;
+            trans = device -> ux_device_enum_trans;
+            if (trans != UX_NULL)
+            {
+
+                /* Transfer in progress, wait.  */
+                if (_ux_host_stack_transfer_run(trans) > UX_STATE_NEXT)
+                    return;
+
+                /* If the device fails this command we turn off its OTG capabilities.  */
+                if (trans -> ux_transfer_request_completion_code != UX_SUCCESS)
+                    configuration -> ux_configuration_otg_capabilities = 0;
+            }
+#endif
 
             /* Prepare transfer request SetConfiguration().  */
             _ux_host_stack_configuration_set(configuration);

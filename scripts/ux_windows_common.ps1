@@ -94,6 +94,7 @@ function Get-ShortConfigName {
         'standalone_device_zero_copy_build'         = 'sadz'
         'standalone_host_build_coverage'            = 'sah'
         'standalone_build_coverage'                 = 'sa'
+        'standalone_otg_build'                      = 'saotg'
         'generic_build'                             = 'gen'
         'otg_support_build'                         = 'otg'
         'memory_management_build_coverage'          = 'mm'

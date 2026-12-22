@@ -25,7 +25,6 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../libs/nx_user.h
                ${CMAKE_CURRENT_SOURCE_DIR}/libs/nx_user.h COPYONLY)
 
 # Set build configurations
-# TODO: add when available : standalone_otg_build
 set(BUILD_CONFIGURATIONS 
   default_build_coverage 
   error_check_build_full_coverage 
@@ -39,6 +38,7 @@ set(BUILD_CONFIGURATIONS
   standalone_device_zero_copy_build
   standalone_host_build_coverage 
   standalone_build_coverage 
+  standalone_otg_build
   generic_build 
   otg_support_build
   memory_management_build_coverage
@@ -98,6 +98,7 @@ set(error_check_build_full_coverage
 set(msrc_rtos_build
   ${error_check_build_full_coverage}
   -DUX_SLAVE_REQUEST_CONTROL_MAX_LENGTH=512
+  -DUX_DEVICE_BIDIRECTIONAL_ENDPOINT_SUPPORT
   -DUX_HOST_CLASS_AUDIO_2_SUPPORT
   -DUX_HOST_CLASS_AUDIO_INTERRUPT_SUPPORT
 )
@@ -169,7 +170,9 @@ set(standalone_host_build_coverage
   -DUX_ENABLE_ERROR_CHECKING
 )
 set(standalone_otg_build
-  -DUX_OTG_STANDALONE
+  -DNX_PHYSICAL_HEADER=20
+  -DUX_STANDALONE
+  -DUX_OTG_SUPPORT=
 )
 set(optimized_build
   -DNX_PHYSICAL_HEADER=20
@@ -361,7 +364,8 @@ endif()
 
 # Coverage instrumentation (GCC/Clang only — not supported by MSVC)
 if(NOT MSVC AND (USBX_CI_COVERAGE OR CMAKE_BUILD_TYPE MATCHES ".*_coverage"))
-  target_compile_options(usbx PRIVATE -fprofile-arcs -ftest-coverage)
+  # The simulated host and device run in different threads, count their hits atomically.
+  target_compile_options(usbx PRIVATE -fprofile-arcs -ftest-coverage -fprofile-update=atomic)
   target_link_options(usbx PRIVATE -fprofile-arcs -ftest-coverage)
 endif()
 
