@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -493,6 +494,7 @@
 /* #define UX_DEVICE_SIDE_ONLY   */
 
 /* Defined, this value will include the OTG polling thread. OTG can only be active if both host/device are present.
+   In standalone mode, ux_system_tasks_run polls instead of the thread.
 */
 
 #ifndef UX_HOST_SIDE_ONLY

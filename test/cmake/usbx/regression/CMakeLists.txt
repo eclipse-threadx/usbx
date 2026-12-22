@@ -78,7 +78,9 @@ set(ux_class_audio_device_standalone_test_cases
     ${SOURCE_DIR}/usbx_audio10_iad_device_interrupt_test.c
 )
 
-set(ux_class_rndis_test_cases ${SOURCE_DIR}/usbx_rndis_basic_test.c)
+set(ux_class_rndis_test_cases
+    ${SOURCE_DIR}/usbx_rndis_basic_test.c
+    ${SOURCE_DIR}/usbx_rndis_packet_queue_race_test.c)
 
 set(ux_class_cdc_ecm_test_cases
     ${SOURCE_DIR}/usbx_cdc_ecm_basic_test.c
@@ -123,6 +125,7 @@ set(ux_class_cdc_ecm_test_cases
     ${SOURCE_DIR}/usbx_cdc_ecm_data_interface_no_bulk_in_endpoint_test.c
     ${SOURCE_DIR}/usbx_cdc_ecm_link_down_while_ongoing_transfers_test.c
     ${SOURCE_DIR}/usbx_ux_host_class_cdc_ecm_write_test.c
+    ${SOURCE_DIR}/usbx_network_driver_no_device_test.c
     ${SOURCE_DIR}/usbx_ux_device_class_cdc_ecm_activate_test.c
     ${SOURCE_DIR}/usbx_ux_device_class_cdc_ecm_bulkin_thread_test.c
     ${SOURCE_DIR}/usbx_ux_device_class_cdc_ecm_bulkout_thread_test.c
@@ -395,6 +398,12 @@ set(ux_class_memory_management_test_cases
     ${SOURCE_DIR}/usbx_cdc_acm_basic_memory_test.c
     ${SOURCE_DIR}/usbx_storage_basic_memory_test.c
 )
+set(ux_stack_device_standalone_test_cases
+    ${SOURCE_DIR}/usbx_device_stack_class_tasks_run_test.c
+)
+set(ux_otg_standalone_test_cases
+    ${SOURCE_DIR}/usbx_standalone_otg_hnp_test.c
+)
 set(ux_class_storage_device_standalone_test_cases
     ${SOURCE_DIR}/usbx_standalone_device_storage_basic_test.c
     ${SOURCE_DIR}/usbx_standalone_device_storage_read_write_test.c
@@ -661,6 +670,7 @@ if (CMAKE_BUILD_TYPE MATCHES "msrc_rtos_build")
   set(test_cases
     ${ux_msrc_test_cases}
     ${ux_msrc_test_cases_rtos}
+    ${SOURCE_DIR}/usbx_audio20_device_controls_test.c
   )
 elseif (CMAKE_BUILD_TYPE MATCHES "msrc_standalone_build")
   set(test_cases
@@ -717,6 +727,7 @@ else()
     )
   if (CMAKE_BUILD_TYPE MATCHES "standalone_device.*")
     list(APPEND test_cases
+      ${ux_stack_device_standalone_test_cases}
       ${ux_utility_os_test_cases}
       ${ux_class_storage_device_standalone_test_cases}
       ${ux_class_cdc_acm_device_standalone_test_cases}
@@ -736,6 +747,10 @@ else()
       ${ux_class_hid_host_standalone_test_cases}
       ${ux_class_print_test_cases}
       ${ux_class_hub_standalone_test_cases}
+    )
+  elseif (CMAKE_BUILD_TYPE MATCHES "standalone_otg.*")
+    list(APPEND test_cases
+      ${ux_otg_standalone_test_cases}
     )
   else ()
     list(APPEND test_cases
