@@ -4,7 +4,7 @@ Eclipse ThreadX USBX is a high-performance USB host and device stack integrated 
 
 USBX provides USB On-The-Go (OTG) protocol hooks through `UX_OTG_SUPPORT`. To switch between host and device at runtime, supply a controller integration that handles role detection, VBUS control, interrupts, and host/device stack transitions. This requirement also applies to the i.MX RT1024.
 
-The threaded build uses ThreadX. `UX_STANDALONE` lets an application run USBX independently of an RTOS. A threaded build for FreeRTOS requires a separate USBX port.
+The threaded build uses ThreadX. `UX_STANDALONE` lets an application run USBX independently of an RTOS. A threaded build for FreeRTOS requires a separate USBX port. `UX_OTG_SUPPORT` works with both the threaded and standalone builds.
 
 Here are the key features and modules of USBX:
 
