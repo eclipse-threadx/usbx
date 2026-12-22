@@ -8,6 +8,7 @@
 /*                                                                         */
 /* SPDX-License-Identifier: MIT                                            */
 /***************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 /* This test is designed to test the simple dpump host/device class operation.  */
 
@@ -746,7 +747,8 @@ static void  tx_test_thread_slave_simulation_entry(ULONG arg)
     {
 
 #if defined(UX_DEVICE_STANDALONE)
-        ux_system_tasks_run();
+        /* Keep host polling in the host simulation thread.  */
+        (VOID) _ux_device_stack_tasks_run();
         tx_thread_relinquish();
 #else
 
