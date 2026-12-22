@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -72,7 +73,19 @@ extern   "C" {
  *   _DEVICE_STANDALONE removes RTOS dependencies of DCD, device stack and classes,
  *   _HOST_STANDALONE removes RTOS dependencies of HCD, host stack and classes,
  *   if UX_STANDALONE is not defined, RTOS is always enabled in system and utilities.
+ *
+ * - UX_OTG_STANDALONE
+ *   Internal definition, removes RTOS dependencies of OTG,
+ *   with UX_OTG_SUPPORT it follows UX_HOST_STANDALONE, since OTG polling uses host stack.
  */
+#if defined(UX_OTG_SUPPORT) && !defined(UX_STANDALONE)
+#if defined(UX_HOST_STANDALONE) && !defined(UX_OTG_STANDALONE)
+#define UX_OTG_STANDALONE
+#endif
+#if defined(UX_OTG_STANDALONE) && !defined(UX_HOST_STANDALONE)
+#error "UX_OTG_STANDALONE requires UX_HOST_STANDALONE when UX_OTG_SUPPORT is defined"
+#endif
+#endif
 #if defined(UX_STANDALONE)
 #if !defined(UX_DEVICE_STANDALONE)
 #define UX_DEVICE_STANDALONE
@@ -239,8 +252,8 @@ typedef signed char               SCHAR;
 #define AZURE_RTOS_USBX
 #define USBX_MAJOR_VERSION            6
 #define USBX_MINOR_VERSION            5
-#define USBX_PATCH_VERSION            1
-#define USBX_BUILD_VERSION            202602
+#define USBX_PATCH_VERSION            2
+#define USBX_BUILD_VERSION            202603
 #define USBX_HOTFIX_VERSION           ' '
 
 /* Macros for concatenating tokens, where UX_CONCATn concatenates n tokens.  */
@@ -1168,7 +1181,9 @@ VOID    _ux_trace_event_update(TX_TRACE_BUFFER_ENTRY *event, ULONG timestamp, UL
 #define UX_NON_CONTROL_TRANSFER_TIMEOUT                                 50000
 #endif
 #define UX_PORT_ENABLE_WAIT                                             50
+#ifndef UX_DEVICE_ADDRESS_SET_WAIT
 #define UX_DEVICE_ADDRESS_SET_WAIT                                      50
+#endif
 #define UX_HIGH_SPEED_DETECTION_HANDSHAKE_SUSPEND_WAIT                  200
 #define UX_ENUMERATION_THREAD_WAIT                                      200
 
@@ -1543,8 +1558,16 @@ VOID    _ux_trace_event_update(TX_TRACE_BUFFER_ENTRY *event, ULONG timestamp, UL
 
 /* Define USBX root HUB constants.  */
 
+#ifndef UX_RH_ENUMERATION_RETRY
 #define UX_RH_ENUMERATION_RETRY                                         3
+#endif
+#ifndef UX_RH_ENUMERATION_RETRY_DELAY
 #define UX_RH_ENUMERATION_RETRY_DELAY                                   100
+#endif
+/* USB spec minimum debounce interval (ms) on device attach.  */
+#ifndef UX_HOST_STACK_DEVICE_ATTACH_DEBOUNCE_DELAY
+#define UX_HOST_STACK_DEVICE_ATTACH_DEBOUNCE_DELAY                      100
+#endif
 
 
 /* Define USBX PCI driver constants.  */
@@ -2593,6 +2616,11 @@ typedef struct UX_SYSTEM_OTG_STRUCT
     UX_THREAD       ux_system_otg_thread;
     UCHAR           *ux_system_otg_thread_stack;
     UX_SEMAPHORE    ux_system_otg_semaphore;
+#else
+    UX_DEVICE       *ux_system_otg_hnp_device;
+    UCHAR           *ux_system_otg_hnp_status;
+    ULONG           ux_system_otg_hnp_index;
+    ULONG           ux_system_otg_hnp_time;
 #endif
     UINT            (*ux_system_otg_function) (ULONG);
     ULONG           ux_system_otg_mode;
@@ -2855,5 +2883,4 @@ UINT    ux_device_stack_transfer_run(UX_SLAVE_TRANSFER *transfer_request, ULONG 
 
 
 #endif
-
 
