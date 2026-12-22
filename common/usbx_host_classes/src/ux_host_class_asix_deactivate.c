@@ -9,6 +9,8 @@
  * SPDX-License-Identifier: MIT
  **************************************************************************/
 
+// Portions of this file were generated with AI assistance.
+
 
 /**************************************************************************/
 /**************************************************************************/
@@ -75,6 +77,7 @@
 UINT  _ux_host_class_asix_deactivate(UX_HOST_CLASS_COMMAND *command)
 {
 
+UX_INTERRUPT_SAVE_AREA
 UX_HOST_CLASS_ASIX          *asix;
 UX_TRANSFER                 *transfer_request;
 NX_PACKET                   *current_packet;
@@ -98,11 +101,18 @@ UINT                        status;
     /* Check if link was up.  */
     if (asix -> ux_host_class_asix_link_state == UX_HOST_CLASS_ASIX_LINK_STATE_UP)
     {
-        /* We need to free the packets that will not be sent.  */
+        /* We need to free the packets that will not be sent.
+           Detach the queue first so no stale pointer to released packets is left.  */
+        UX_DISABLE
         current_packet =  asix -> ux_host_class_asix_xmit_queue;
+        asix -> ux_host_class_asix_xmit_queue =  UX_NULL;
+        UX_RESTORE
 
         /* Get the next packet associated with the first packet.  */
-        next_packet = current_packet -> nx_packet_queue_next;
+        if (current_packet != UX_NULL)
+            next_packet = current_packet -> nx_packet_queue_next;
+        else
+            next_packet = UX_NULL;
 
         /* Parse all these packets that were scheduled.  */
         while (current_packet != UX_NULL)
