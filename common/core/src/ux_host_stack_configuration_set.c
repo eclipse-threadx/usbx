@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -89,7 +90,14 @@ UX_HCD          *hcd;
 
 #ifdef UX_OTG_SUPPORT
     /* Check if the configuration has an OTG device with HNP feature.  */
+#if defined(UX_HOST_STANDALONE)
+
+    /* The enumeration sends a_hnp_support itself, without blocking.  */
+    if ((configuration -> ux_configuration_otg_capabilities & UX_OTG_HNP_SUPPORT) &&
+        ((device -> ux_device_flags & UX_DEVICE_FLAG_ENUM) == 0))
+#else
     if (configuration -> ux_configuration_otg_capabilities & UX_OTG_HNP_SUPPORT)
+#endif
     {
 
         /* For HNP to work the device has to be connected directly to the Root Hub and not
@@ -112,8 +120,18 @@ UX_HCD          *hcd;
                 transfer_request -> ux_transfer_request_value =             UX_OTG_FEATURE_A_HNP_SUPPORT;
                 transfer_request -> ux_transfer_request_index =             0;
 
+#if defined(UX_HOST_STANDALONE)
+
+                /* The transfer request is reused below, wait until it completes.  */
+                transfer_request -> ux_transfer_request_flags |= UX_TRANSFER_FLAG_AUTO_WAIT;
+#endif
+
                 /* Send request to HCD layer.  */
                 status =  _ux_host_stack_transfer_request(transfer_request);
+
+#if defined(UX_HOST_STANDALONE)
+                transfer_request -> ux_transfer_request_flags &= ~UX_TRANSFER_FLAG_AUTO_WAIT;
+#endif
 
                 /* If the device fails this command we turn off its OTG capabilities.  */
                 if (status != UX_SUCCESS)
