@@ -125,6 +125,7 @@ set(ux_class_cdc_ecm_test_cases
     ${SOURCE_DIR}/usbx_cdc_ecm_data_interface_no_bulk_in_endpoint_test.c
     ${SOURCE_DIR}/usbx_cdc_ecm_link_down_while_ongoing_transfers_test.c
     ${SOURCE_DIR}/usbx_ux_host_class_cdc_ecm_write_test.c
+    ${SOURCE_DIR}/usbx_network_driver_no_device_test.c
     ${SOURCE_DIR}/usbx_ux_device_class_cdc_ecm_activate_test.c
     ${SOURCE_DIR}/usbx_ux_device_class_cdc_ecm_bulkin_thread_test.c
     ${SOURCE_DIR}/usbx_ux_device_class_cdc_ecm_bulkout_thread_test.c
