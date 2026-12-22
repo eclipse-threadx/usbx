@@ -61,6 +61,7 @@ set(ux_class_audio_test_cases
     ${SOURCE_DIR}/usbx_audio10_iad_device_basic_test.c
     ${SOURCE_DIR}/usbx_audio10_iad_device_control_test.c
     ${SOURCE_DIR}/usbx_audio10_iad_device_interrupt_test.c
+    ${SOURCE_DIR}/usbx_ux_device_class_audio_initialize_interrupt_buffer_fail_test.c
     ${SOURCE_DIR}/usbx_audio20_device_basic_test.c
     ${SOURCE_DIR}/usbx_audio20_device_controls_test.c
     ${SOURCE_DIR}/usbx_audio20_device_feedback_test.c
