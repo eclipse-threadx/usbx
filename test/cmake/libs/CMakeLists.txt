@@ -35,3 +35,4 @@ foreach(lib threadx netxduo filex)
     endforeach()
   endforeach()
 endforeach()
+# Portions of this file were generated with AI assistance.
