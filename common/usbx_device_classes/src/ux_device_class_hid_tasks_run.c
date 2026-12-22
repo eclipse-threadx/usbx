@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -87,12 +88,10 @@ UINT                        status;
     /* Get the pointer to the device.  */
     device =  &_ux_system_slave -> ux_system_slave_device;
 
-    /* Check if the device is configured.  */
+    /* Check if the device is configured. The event state is left alone, since the class
+       can be activated from an interrupt right after this check.  */
     if (device -> ux_slave_device_state != UX_DEVICE_CONFIGURED)
-    {
-        hid -> ux_device_class_hid_event_state = UX_STATE_EXIT;
         return(UX_STATE_EXIT);
-    }
 
 #if defined(UX_DEVICE_CLASS_HID_INTERRUPT_OUT_SUPPORT)
     if (hid -> ux_device_class_hid_receiver)

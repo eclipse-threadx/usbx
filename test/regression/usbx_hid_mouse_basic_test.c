@@ -8,6 +8,7 @@
 /*                                                                         */
 /* SPDX-License-Identifier: MIT                                            */
 /***************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 /* This test is designed to test simple usage of the mouse class.  */
 
@@ -478,6 +479,16 @@ UX_SLAVE_CLASS_HID_EVENT        hid_event;
 #endif
         }
 
+#if defined(UX_DEVICE_STANDALONE)
+
+        /* The class can be activated while its task still acts on the previous device state.
+           Replay that order: the task must not stop the active class.  */
+        hid = device -> ux_slave_device_first_interface -> ux_slave_interface_class_instance;
+        device -> ux_slave_device_state = UX_DEVICE_ATTACHED;
+        UX_TEST_ASSERT(_ux_device_class_hid_tasks_run(hid) == UX_STATE_EXIT);
+        device -> ux_slave_device_state = UX_DEVICE_CONFIGURED;
+        UX_TEST_ASSERT(hid -> ux_device_class_hid_event_state != UX_STATE_EXIT);
+#endif
 
         /* Until the device stays configured.  */
         while (device -> ux_slave_device_state == UX_DEVICE_CONFIGURED)
