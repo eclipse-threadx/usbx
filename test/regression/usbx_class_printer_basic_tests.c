@@ -8,6 +8,7 @@
 /*                                                                         */
 /* SPDX-License-Identifier: MIT                                            */
 /***************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 /* This test is designed to test the simple dpump host/device class operation.  */
 
@@ -38,6 +39,7 @@
 #define                             UX_DEMO_MEMORY_SIZE     (64*1024)
 #define                             UX_DEMO_FILE_SIZE       (128 * 1024)
 #define                             UX_RAM_DISK_MEMORY      (256 * 1024)
+#define                             PRINTER_DONE_TIMEOUT    (10 * TX_TIMER_TICKS_PER_SECOND)
 
 /* Define local/extern function prototypes.  */
 static VOID                                test_thread_entry(ULONG);
@@ -49,6 +51,8 @@ static VOID                                tx_test_thread_slave_simulation_entry
 static TX_THREAD                           tx_test_thread_printer_read;
 static TX_THREAD                           tx_test_thread_printer_write;
 static TX_SEMAPHORE                        tx_test_semaphore_printer_trigger;
+static TX_SEMAPHORE                        tx_test_semaphore_printer_read_done;
+static TX_SEMAPHORE                        tx_test_semaphore_printer_write_done;
 static VOID                                tx_test_printer_read_entry(ULONG);
 static VOID                                tx_test_printer_write_entry(ULONG);
 
@@ -459,6 +463,14 @@ CHAR *                  memory_pointer;
                                 "tx test printer trigger",
                                 0);
 
+    /* Create the device printer completion semaphores.  */
+    status |= tx_semaphore_create(&tx_test_semaphore_printer_read_done,
+                                "tx test printer read done",
+                                0);
+    status |= tx_semaphore_create(&tx_test_semaphore_printer_write_done,
+                                "tx test printer write done",
+                                0);
+
     /* Check for error.  */
     if (status != TX_SUCCESS)
     {
@@ -707,6 +719,9 @@ ULONG               actual_length;
         }
         device_buffer_length = actual_length;
         UX_TEST_ASSERT_MESSAGE(status == UX_SUCCESS, "#%d status 0x%x\n", __LINE__, status);
+
+        /* The received length and data are ready.  */
+        tx_semaphore_put(&tx_test_semaphore_printer_read_done);
     }
 }
 
@@ -727,6 +742,7 @@ ULONG               send_total;
         status = ux_device_class_printer_write(device_printer, device_buffer, device_buffer_length, &send_total);
         UX_TEST_ASSERT(status == UX_SUCCESS);
         UX_TEST_ASSERT(device_buffer_length == send_total);
+        tx_semaphore_put(&tx_test_semaphore_printer_write_done);
     }
 }
 
@@ -764,6 +780,10 @@ UINT        status;
             UX_TEST_ASSERT(status == UX_SUCCESS);
             UX_TEST_ASSERT(0 == actual_length);
         }
+
+        /* The host can finish before the device thread stores what it received.  */
+        status = tx_semaphore_get(&tx_test_semaphore_printer_read_done, PRINTER_DONE_TIMEOUT);
+        UX_TEST_ASSERT(status == TX_SUCCESS);
         UX_TEST_ASSERT(device_buffer_length == tests[i].length);
         status = ux_utility_memory_compare(device_buffer, host_buffer, tests[i].length);
         UX_TEST_ASSERT(status == UX_SUCCESS);
@@ -778,7 +798,12 @@ UINT        status;
         UX_TEST_ASSERT(host_buffer[0] == tests[i].fill);
         UX_TEST_ASSERT(host_buffer[tests[i].length - 1] == tests[i].fill);
 
-#if defined(UX_DEVICE_CLASS_PRINTER_WRITE_AUTO_ZLP)
+#if !defined(UX_DEVICE_CLASS_PRINTER_WRITE_AUTO_ZLP)
+
+        /* The device write must end before its length is reset or the device is disconnected.  */
+        status = tx_semaphore_get(&tx_test_semaphore_printer_write_done, PRINTER_DONE_TIMEOUT);
+        UX_TEST_ASSERT(status == TX_SUCCESS);
+#else
         stepinfo(">>>>>>>>>>>>>>>> Test Read (Device Write) with auto ZLP %ld\n", tests[i].length);
         status = tx_semaphore_put(&tx_test_semaphore_printer_trigger);
         UX_TEST_CHECK_SUCCESS(status);

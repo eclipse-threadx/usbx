@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -84,6 +85,7 @@ extern   "C" {
 #define UX_HOST_STACK_ENUM_FAIL                 (UX_STATE_STEP + 20)
 #define UX_HOST_STACK_ENUM_DONE                 (UX_STATE_STEP + 21)
 #define UX_HOST_STACK_ENUM_IDLE                 (UX_STATE_STEP + 22)
+#define UX_HOST_STACK_ENUM_HNP_SUPPORT_WAIT     (UX_STATE_STEP + 23)
 
 
 /* Define Host Stack component function prototypes.  */
@@ -164,7 +166,7 @@ UINT    _ux_host_stack_transfer_request(UX_TRANSFER *transfer_request);
 UINT    _ux_host_stack_transfer_request_abort(UX_TRANSFER *transfer_request);
 UINT    _ux_host_stack_role_swap(UX_DEVICE *device);
 
-#if defined(UX_OTG_SUPPORT)
+#if defined(UX_OTG_SUPPORT) && !defined(UX_OTG_STANDALONE)
 VOID    _ux_host_stack_hnp_polling_thread_entry(ULONG id);
 #endif
 

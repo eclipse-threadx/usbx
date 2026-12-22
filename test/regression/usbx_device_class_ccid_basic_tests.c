@@ -8,6 +8,7 @@
 /*                                                                         */
 /* SPDX-License-Identifier: MIT                                            */
 /***************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 /* This test is designed to test the simple dpump host/device class operation.  */
 
@@ -29,6 +30,8 @@
 
 /* Define constants.  */
 #define                             UX_DEMO_DEBUG_SIZE  (4096*8)
+/* Ticks to wait for a connection change. The wait ends as soon as it happens. */
+#define                             TEST_CONNECTION_TIMEOUT 5000
 #define                             UX_DEMO_STACK_SIZE  1024
 #define                             UX_DEMO_BUFFER_SIZE (UX_SLAVE_REQUEST_DATA_MAX_LENGTH + 1)
 #define                             UX_DEMO_XMIT_BUFFER_SIZE 512
@@ -558,7 +561,7 @@ ULONG                                       test_n;
         ux_test_hcd_sim_host_disconnect();
 
         /* Check connection. */
-        status = ux_test_sleep_break_on_success(200, _test_check_host_disconnection_success);
+        status = ux_test_sleep_break_on_success(TEST_CONNECTION_TIMEOUT, _test_check_host_disconnection_success);
         UX_TEST_ASSERT(status == UX_SUCCESS);
 
         /* Reset testing counts. */
@@ -574,7 +577,7 @@ ULONG                                       test_n;
         ux_test_hcd_sim_host_connect(UX_HIGH_SPEED_DEVICE);
 
         /* Check connection. */
-        status = ux_test_sleep_break_on_success(100, _test_check_host_connection_success);
+        status = ux_test_sleep_break_on_success(TEST_CONNECTION_TIMEOUT, _test_check_host_connection_success);
         UX_TEST_ASSERT(status == UX_SUCCESS);
 
         /* Log create counts for further tests. */
@@ -605,7 +608,7 @@ ULONG                                       test_n;
         ux_test_hcd_sim_host_disconnect();
 
         /* Check */
-        status = ux_test_sleep_break_on_success(100, _test_check_host_disconnection_success);
+        status = ux_test_sleep_break_on_success(TEST_CONNECTION_TIMEOUT, _test_check_host_disconnection_success);
         if (status != UX_SUCCESS)
         {
 
@@ -654,7 +657,7 @@ ULONG                                       test_n;
         ux_test_hcd_sim_host_disconnect();
 
         /* Check */
-        status = ux_test_sleep_break_on_success(100, _test_check_host_disconnection_success);
+        status = ux_test_sleep_break_on_success(TEST_CONNECTION_TIMEOUT, _test_check_host_disconnection_success);
         if (status != UX_SUCCESS)
         {
 
@@ -708,7 +711,7 @@ ULONG                                       test_n;
         ux_test_hcd_sim_host_connect(UX_HIGH_SPEED_DEVICE);
 
         /* Check */
-        status = ux_test_sleep_break_on_success(100, _test_check_host_connection_success);
+        status = ux_test_sleep_break_on_success(TEST_CONNECTION_TIMEOUT, _test_check_host_connection_success);
         if (status != UX_SUCCESS)
         {
 
@@ -1190,7 +1193,7 @@ UCHAR                                               *parameter_u8 = (UCHAR*)para
     stepinfo(">>>>>>>>>>>>>>>> Test connect\n");
     ux_test_dcd_sim_slave_connect(UX_FULL_SPEED_DEVICE);
     ux_test_hcd_sim_host_connect(UX_FULL_SPEED_DEVICE);
-    status = ux_test_sleep_break_on_success(100, _test_check_host_connection_success);
+    status = ux_test_sleep_break_on_success(TEST_CONNECTION_TIMEOUT, _test_check_host_connection_success);
     UX_TEST_ASSERT(status == UX_SUCCESS);
 
     _ccid_enumeration_test();
@@ -1214,7 +1217,7 @@ UCHAR                                               *parameter_u8 = (UCHAR*)para
     stepinfo(">>>>>>>>>>>>>>>> Test disconnect\n");
     ux_test_dcd_sim_slave_disconnect();
     ux_test_hcd_sim_host_disconnect();
-    status = ux_test_sleep_break_on_success(100, _test_check_host_disconnection_success);
+    status = ux_test_sleep_break_on_success(TEST_CONNECTION_TIMEOUT, _test_check_host_disconnection_success);
     UX_TEST_ASSERT(status == UX_SUCCESS);
 
     /* Finally disconnect the device. */

@@ -9,6 +9,8 @@
  * SPDX-License-Identifier: MIT
  **************************************************************************/
 
+// Portions of this file were generated with AI assistance.
+
 /**************************************************************************/
 /**************************************************************************/
 /**                                                                       */
@@ -111,6 +113,9 @@ UX_SLAVE_CLASS                          *class_ptr;
 
         /* Delete the interrupt thread sync event flags group.  */
         _ux_device_event_flags_delete(&rndis -> ux_slave_class_rndis_event_flags_group);
+
+        /* Delete the semaphore protecting the driver entry.  */
+        _ux_device_semaphore_delete(&rndis -> ux_slave_class_rndis_semaphore);
 
 #endif
 

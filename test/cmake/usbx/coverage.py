@@ -92,6 +92,8 @@ def generate(base, inputs):
             '--merge-mode-functions', 'separate',
             # Standalone polling legitimately exceeds gcovr's 32-bit heuristic.
             '--gcov-suspicious-hits-threshold', str(2**40),
+            # gcov derives some counts from others, so one lost hit can give -1.
+            '--gcov-ignore-parse-errors', 'negative_hits.warn',
             '--json', str(base.with_suffix('.json')),
             '--xml', str(base.with_suffix('.xml')), '--xml-pretty',
             '--html-details', str(base / 'index.html'), *inputs]
