@@ -25,7 +25,6 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../libs/nx_user.h
                ${CMAKE_CURRENT_SOURCE_DIR}/libs/nx_user.h COPYONLY)
 
 # Set build configurations
-# TODO: add when available : standalone_otg_build
 set(BUILD_CONFIGURATIONS 
   default_build_coverage 
   error_check_build_full_coverage 
@@ -39,6 +38,7 @@ set(BUILD_CONFIGURATIONS
   standalone_device_zero_copy_build
   standalone_host_build_coverage 
   standalone_build_coverage 
+  standalone_otg_build
   generic_build 
   otg_support_build
   memory_management_build_coverage
@@ -170,7 +170,9 @@ set(standalone_host_build_coverage
   -DUX_ENABLE_ERROR_CHECKING
 )
 set(standalone_otg_build
-  -DUX_OTG_STANDALONE
+  -DNX_PHYSICAL_HEADER=20
+  -DUX_STANDALONE
+  -DUX_OTG_SUPPORT=
 )
 set(optimized_build
   -DNX_PHYSICAL_HEADER=20
