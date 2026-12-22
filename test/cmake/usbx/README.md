@@ -1,6 +1,6 @@
 # Linux regression and coverage
 
-The regression workflow builds and tests all 17 profiles on every pull request to
+The regression workflow builds and tests all 18 profiles on every pull request to
 `dev` or `master`. Its check name is `auto_tests / run_tests`. Workflow
 success alone does not enforce merging: repository rules must separately require
 that check. The staged Otterdog ruleset must remain disabled until this workflow

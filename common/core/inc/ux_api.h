@@ -73,7 +73,19 @@ extern   "C" {
  *   _DEVICE_STANDALONE removes RTOS dependencies of DCD, device stack and classes,
  *   _HOST_STANDALONE removes RTOS dependencies of HCD, host stack and classes,
  *   if UX_STANDALONE is not defined, RTOS is always enabled in system and utilities.
+ *
+ * - UX_OTG_STANDALONE
+ *   Internal definition, removes RTOS dependencies of OTG,
+ *   with UX_OTG_SUPPORT it follows UX_HOST_STANDALONE, since OTG polling uses host stack.
  */
+#if defined(UX_OTG_SUPPORT) && !defined(UX_STANDALONE)
+#if defined(UX_HOST_STANDALONE) && !defined(UX_OTG_STANDALONE)
+#define UX_OTG_STANDALONE
+#endif
+#if defined(UX_OTG_STANDALONE) && !defined(UX_HOST_STANDALONE)
+#error "UX_OTG_STANDALONE requires UX_HOST_STANDALONE when UX_OTG_SUPPORT is defined"
+#endif
+#endif
 #if defined(UX_STANDALONE)
 #if !defined(UX_DEVICE_STANDALONE)
 #define UX_DEVICE_STANDALONE
@@ -2604,6 +2616,11 @@ typedef struct UX_SYSTEM_OTG_STRUCT
     UX_THREAD       ux_system_otg_thread;
     UCHAR           *ux_system_otg_thread_stack;
     UX_SEMAPHORE    ux_system_otg_semaphore;
+#else
+    UX_DEVICE       *ux_system_otg_hnp_device;
+    UCHAR           *ux_system_otg_hnp_status;
+    ULONG           ux_system_otg_hnp_index;
+    ULONG           ux_system_otg_hnp_time;
 #endif
     UINT            (*ux_system_otg_function) (ULONG);
     ULONG           ux_system_otg_mode;

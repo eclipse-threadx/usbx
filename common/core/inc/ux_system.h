@@ -54,6 +54,10 @@ UINT  _ux_system_initialize(VOID *regular_memory_pool_start, ULONG regular_memor
 UINT  _ux_system_uninitialize(VOID);
 UINT  _ux_system_tasks_run(VOID);
 
+#if defined(UX_OTG_SUPPORT) && defined(UX_OTG_STANDALONE) && !defined(UX_DEVICE_SIDE_ONLY)
+VOID  _ux_otg_tasks_run(VOID);
+#endif
+
 UINT  _uxe_system_initialize(VOID *regular_memory_pool_start, ULONG regular_memory_size,
                             VOID *cache_safe_memory_pool_start, ULONG cache_safe_memory_size);
 #endif

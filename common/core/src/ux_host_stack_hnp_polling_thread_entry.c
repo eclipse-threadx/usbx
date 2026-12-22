@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -29,7 +30,7 @@
 #include "ux_host_stack.h"
 
 
-#if defined(UX_OTG_SUPPORT)
+#if defined(UX_OTG_SUPPORT) && !defined(UX_OTG_STANDALONE)
 /**************************************************************************/
 /*                                                                        */
 /*  FUNCTION                                               RELEASE        */
@@ -209,4 +210,4 @@ UINT                        status;
         }
     }
 }
-#endif /* #if defined(UX_OTG_SUPPORT) */
+#endif /* #if defined(UX_OTG_SUPPORT) && !defined(UX_OTG_STANDALONE) */
