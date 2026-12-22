@@ -13,9 +13,10 @@
  * SPDX-License-Identifier: MIT and CC0-1.0
  **************************************************************************/
 
-/* This test checks that the host ASIX class can be deactivated (device
-   unplugged) while the link is up and nothing is queued for transmission.
-   Deactivation used to dereference the empty transmit queue.  */
+/* This test checks that the host ASIX class releases its transmit queue when
+   the link goes down and when the device is unplugged with the link up, with no
+   packet, one packet and two packets queued.  Every queued packet must go back to
+   its pool once, and the queue must not keep a pointer to a released packet.  */
 
 #include <stdio.h>
 #include "tx_api.h"
@@ -25,6 +26,7 @@
 
 #include "ux_device_class_dummy.h"
 #include "ux_device_stack.h"
+#include "ux_host_stack.h"
 #include "ux_host_class_asix.h"
 
 #include "ux_test_dcd_sim_slave.h"
@@ -43,6 +45,10 @@
 #define                             UX_DEMO_FILE_SIZE       (128 * 1024)
 #define                             UX_RAM_DISK_MEMORY      (256 * 1024)
 
+#define                             TEST_PACKET_PAYLOAD     256
+#define                             TEST_PACKET_COUNT       4
+#define                             TEST_PACKET_POOL_SIZE   ((TEST_PACKET_PAYLOAD + sizeof(NX_PACKET) + 64) * TEST_PACKET_COUNT)
+
 /* Define local/extern function prototypes.  */
 static VOID                                test_thread_entry(ULONG);
 static TX_THREAD                           tx_test_thread_host_simulation;
@@ -56,6 +62,9 @@ static VOID                                ux_test_hcd_entry_set_cfg(UX_TEST_ACT
 
 /* Define global data structures.  */
 static UCHAR                        usbx_memory[UX_DEMO_MEMORY_SIZE + (UX_DEMO_STACK_SIZE * 4)];
+
+static NX_PACKET_POOL               test_packet_pool;
+static ULONG                        test_packet_pool_memory[TEST_PACKET_POOL_SIZE / sizeof(ULONG)];
 
 static UX_DEVICE                    *device = UX_NULL;
 static UINT                         device_stall_count = 0;
@@ -467,29 +476,97 @@ static UINT _test_check_host_disconnection_success(VOID)
     return(UX_ERROR);
 }
 
-void  tx_test_thread_host_simulation_entry(ULONG arg)
+/* Connect the device and wait for the ASIX instance.  */
+static VOID test_connect(VOID)
 {
 
-UINT                                                status;
+UINT    status;
+ULONG   insertions = host_device_insertion_counter;
 
-
-    stepinfo("\n");
-    stepinfo(">>>>>>>>>>>>>>>> Test connect\n");
     ux_test_dcd_sim_slave_connect(UX_FULL_SPEED_DEVICE);
     ux_test_hcd_sim_host_connect(UX_FULL_SPEED_DEVICE);
     status = ux_test_sleep_break_on_success(10000, _test_check_host_connection_success);
     UX_TEST_ASSERT_MESSAGE(status == UX_SUCCESS, "Expect ASIX instance\n");
-    UX_TEST_ASSERT_MESSAGE(host_device_insertion_counter == 1,
-        "Expect one INS(%ld)\n", host_device_insertion_counter);
-
-    stepinfo(">>>>>>>>>>>>>>>> Test unplug with link up and empty transmit queue\n");
+    UX_TEST_ASSERT_MESSAGE(host_device_insertion_counter == insertions + 1,
+        "Expect one INS(%ld)\n", host_device_insertion_counter - insertions);
     UX_TEST_ASSERT(host_asix -> ux_host_class_asix_xmit_queue == UX_NULL);
+}
+
+/* Queue packets as the class write function does while a transfer is pending.  */
+static VOID test_packets_queue(ULONG count)
+{
+
+NX_PACKET   *packet;
+
+    while (count --)
+    {
+        UX_TEST_ASSERT(nx_packet_allocate(&test_packet_pool, &packet, NX_PHYSICAL_HEADER, NX_NO_WAIT) == NX_SUCCESS);
+        packet -> nx_packet_prepend_ptr -= UX_HOST_CLASS_ASIX_ETHERNET_SIZE;
+        packet -> nx_packet_length += UX_HOST_CLASS_ASIX_ETHERNET_SIZE;
+        packet -> nx_packet_queue_next = host_asix -> ux_host_class_asix_xmit_queue;
+        host_asix -> ux_host_class_asix_xmit_queue = packet;
+    }
+}
+
+/* Take the link down with packets queued, as the interrupt notification does.  */
+static VOID test_link_down(ULONG count)
+{
+
+    stepinfo(">>>>>>>>>>>>>>>> Test link down with %ld packets queued\n", count);
     host_asix -> ux_host_class_asix_link_state = UX_HOST_CLASS_ASIX_LINK_STATE_UP;
+    test_packets_queue(count);
+    _ux_host_stack_endpoint_transfer_abort(host_asix -> ux_host_class_asix_interrupt_endpoint);
+    host_asix -> ux_host_class_asix_link_state = UX_HOST_CLASS_ASIX_LINK_STATE_PENDING_DOWN;
+    _ux_host_semaphore_put(&host_asix -> ux_host_class_asix_interrupt_notification_semaphore);
+    tx_thread_sleep(10);
+
+    UX_TEST_ASSERT(host_asix -> ux_host_class_asix_link_state == UX_HOST_CLASS_ASIX_LINK_STATE_DOWN);
+    UX_TEST_ASSERT(test_packet_pool.nx_packet_pool_available == test_packet_pool.nx_packet_pool_total);
+    UX_TEST_ASSERT(host_asix -> ux_host_class_asix_xmit_queue == UX_NULL);
+}
+
+/* Unplug the device in the given link state with packets queued.  */
+static VOID test_unplug(ULONG link_state, ULONG count)
+{
+
+UINT    status;
+ULONG   removals = host_device_removal_counter;
+
+    stepinfo(">>>>>>>>>>>>>>>> Test unplug with link state %ld and %ld packets queued\n", link_state, count);
+    host_asix -> ux_host_class_asix_link_state = link_state;
+    test_packets_queue(count);
     ux_test_hcd_sim_host_disconnect();
     status = ux_test_sleep_break_on_success(10000, _test_check_host_disconnection_success);
     UX_TEST_ASSERT_MESSAGE(status == UX_SUCCESS, "Expect ASIX instance removed\n");
-    UX_TEST_ASSERT_MESSAGE(host_device_removal_counter == 1,
-        "Expect one RM(%ld)\n", host_device_removal_counter);
+    UX_TEST_ASSERT_MESSAGE(host_device_removal_counter == removals + 1,
+        "Expect one RM(%ld)\n", host_device_removal_counter - removals);
+    UX_TEST_ASSERT(test_packet_pool.nx_packet_pool_available == test_packet_pool.nx_packet_pool_total);
+    UX_TEST_ASSERT(test_packet_pool.nx_packet_pool_invalid_releases == 0);
+}
+
+void  tx_test_thread_host_simulation_entry(ULONG arg)
+{
+
+ULONG                                               count;
+UINT                                                status;
+
+
+    stepinfo("\n");
+    status = nx_packet_pool_create(&test_packet_pool, "test packet pool", TEST_PACKET_PAYLOAD,
+                                   test_packet_pool_memory, sizeof(test_packet_pool_memory));
+    UX_TEST_ASSERT(status == NX_SUCCESS);
+    UX_TEST_ASSERT(test_packet_pool.nx_packet_pool_total >= 2);
+
+    for (count = 0; count <= 2; count ++)
+    {
+        test_connect();
+        test_link_down(count);
+        test_unplug(UX_HOST_CLASS_ASIX_LINK_STATE_UP, count);
+    }
+
+    /* Unplug with the link already down.  */
+    test_connect();
+    test_unplug(UX_HOST_CLASS_ASIX_LINK_STATE_DOWN, 0);
 
     /* Finally disconnect the device. */
     ux_device_stack_disconnect();
