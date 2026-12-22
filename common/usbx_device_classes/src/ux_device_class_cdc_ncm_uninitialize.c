@@ -73,6 +73,10 @@ UX_SLAVE_CLASS                          *class_ptr;
         _ux_device_thread_delete(&cdc_ncm -> ux_device_class_cdc_ncm_interrupt_thread);
         _ux_device_thread_delete(&cdc_ncm -> ux_device_class_cdc_ncm_bulkout_thread);
         _ux_device_thread_delete(&cdc_ncm -> ux_device_class_cdc_ncm_bulkin_thread);
+
+        /* The bulk IN thread may not have released the queued frames before it was deleted.  */
+        _ux_device_class_cdc_ncm_xmit_queue_flush(cdc_ncm);
+
         _ux_device_event_flags_delete(&cdc_ncm -> ux_device_class_cdc_ncm_event_flags_group);
         _ux_device_mutex_delete(&cdc_ncm -> ux_device_class_cdc_ncm_mutex);
         _ux_utility_memory_free(cdc_ncm -> ux_device_class_cdc_ncm_interrupt_thread_stack);

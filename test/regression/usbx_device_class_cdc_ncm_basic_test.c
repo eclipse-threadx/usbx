@@ -538,13 +538,17 @@ ULONG                   memory_free;
 ULONG                   fail_after;
 UINT                    status;
 /* Memory levels at which the allocation of the instance, the endpoint buffer (if owned by the
-   class) and the last thread stack fail.  */
+   class) and each thread stack fail.  */
 const ULONG             memory_fail_levels[] = {
                             0,
 #if UX_DEVICE_ENDPOINT_BUFFER_OWNER == 1
                             sizeof(UX_DEVICE_CLASS_CDC_NCM) + UX_DEVICE_CLASS_CDC_NCM_ENDPOINT_BUFFER_SIZE,
+                            sizeof(UX_DEVICE_CLASS_CDC_NCM) + UX_DEVICE_CLASS_CDC_NCM_ENDPOINT_BUFFER_SIZE + UX_THREAD_STACK_SIZE,
+                            sizeof(UX_DEVICE_CLASS_CDC_NCM) + UX_DEVICE_CLASS_CDC_NCM_ENDPOINT_BUFFER_SIZE + 2 * UX_THREAD_STACK_SIZE,
                             sizeof(UX_DEVICE_CLASS_CDC_NCM) + UX_DEVICE_CLASS_CDC_NCM_ENDPOINT_BUFFER_SIZE + 3 * UX_THREAD_STACK_SIZE,
 #else
+                            sizeof(UX_DEVICE_CLASS_CDC_NCM) + UX_THREAD_STACK_SIZE,
+                            sizeof(UX_DEVICE_CLASS_CDC_NCM) + 2 * UX_THREAD_STACK_SIZE,
                             sizeof(UX_DEVICE_CLASS_CDC_NCM) + 3 * UX_THREAD_STACK_SIZE,
 #endif
                         };

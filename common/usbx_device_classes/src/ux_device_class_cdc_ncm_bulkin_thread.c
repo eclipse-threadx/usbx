@@ -36,7 +36,6 @@
 #if !defined(UX_DEVICE_STANDALONE)
 
 static VOID _ux_device_class_cdc_ncm_packet_release(NX_PACKET *packet);
-static VOID _ux_device_class_cdc_ncm_xmit_queue_flush(UX_DEVICE_CLASS_CDC_NCM *cdc_ncm);
 static NX_PACKET *_ux_device_class_cdc_ncm_xmit_queue_get(UX_DEVICE_CLASS_CDC_NCM *cdc_ncm, UX_DEVICE_CLASS_CDC_NCM_NTB16_BUILDER *builder, UCHAR **datagram, UINT *ntb_closed);
 
 
@@ -122,7 +121,7 @@ UINT                                    status;
                 if (datagram != UX_NULL)
                 {
                     status =  nx_packet_data_extract_offset(packet, 0, datagram, packet -> nx_packet_length, &copied);
-                    if ((status != NX_SUCCESS) || (copied != packet -> nx_packet_length))
+                    if (status != NX_SUCCESS)
                         _ux_utility_memory_set(datagram, 0, packet -> nx_packet_length); /* Use case of memset is verified. */
                 }
                 else
@@ -227,7 +226,7 @@ UINT            aggregate;
 /*    This function releases all frames of the transmit queue.            */
 /*                                                                        */
 /**************************************************************************/
-static VOID _ux_device_class_cdc_ncm_xmit_queue_flush(UX_DEVICE_CLASS_CDC_NCM *cdc_ncm)
+VOID  _ux_device_class_cdc_ncm_xmit_queue_flush(UX_DEVICE_CLASS_CDC_NCM *cdc_ncm)
 {
 
 NX_PACKET       *packet;

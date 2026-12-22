@@ -616,6 +616,9 @@ set(ux_class_cdc_ncm_test_cases
     ${SOURCE_DIR}/usbx_device_class_cdc_ncm_ntb16_test.c
     ${SOURCE_DIR}/usbx_device_class_cdc_ncm_basic_test.c
 )
+set(ux_class_cdc_ncm_thread_test_cases
+    ${SOURCE_DIR}/usbx_device_class_cdc_ncm_thread_test.c
+)
 
 set(ux_basic_test_cases
     ${SOURCE_DIR}/usbx_class_device_enumeration_test.c
@@ -692,6 +695,7 @@ elseif(NOT (CMAKE_BUILD_TYPE MATCHES "standalone.*"))
       ${ux_class_dfu_test_cases}
       ${ux_class_print_test_cases}
       ${ux_class_ccid_test_cases}
+      ${ux_class_cdc_ncm_thread_test_cases}
       )
     if(NOT (CMAKE_BUILD_TYPE MATCHES "optimized.*"))
       list(APPEND test_cases

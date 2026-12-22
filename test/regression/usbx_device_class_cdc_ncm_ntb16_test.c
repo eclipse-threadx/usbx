@@ -122,6 +122,13 @@ ULONG       count;
     UX_TEST_CHECK_SUCCESS(status);
     UX_TEST_ASSERT(count == 1);
 
+    stepinfo(">>>>>>>>>>>>>>>> Parse: entry with an index and no length ends the NDP\n");
+    ntb_two_frames_put();
+    ndp_entry_put(12, 1, 52, 0);
+    count = ntb_parse(112, &status, datagrams, lengths, 4);
+    UX_TEST_CHECK_SUCCESS(status);
+    UX_TEST_ASSERT(count == 1);
+
     stepinfo(">>>>>>>>>>>>>>>> Parse: NDP without null entry\n");
     ntb_clear();
     nth_put(68, 12);
@@ -182,6 +189,30 @@ ULONG       count;
     stepinfo(">>>>>>>>>>>>>>>> Parse: block longer than transfer\n");
     ntb_two_frames_put();
     count = ntb_parse(111, &status, datagrams, lengths, 8);
+    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 0);
+
+    stepinfo(">>>>>>>>>>>>>>>> Parse: block shorter than NTH16\n");
+    ntb_two_frames_put();
+    _ux_utility_short_put(ntb + 8, 4);
+    count = ntb_parse(112, &status, datagrams, lengths, 8);
+    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 0);
+
+    stepinfo(">>>>>>>>>>>>>>>> Parse: NDP overlapping NTH16\n");
+    ntb_two_frames_put();
+    _ux_utility_short_put(ntb + 10, 8);
+    count = ntb_parse(112, &status, datagrams, lengths, 8);
+    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 0);
+
+    stepinfo(">>>>>>>>>>>>>>>> Parse: NDP shorter than one entry and the null entry\n");
+    ntb_two_frames_put();
+    _ux_utility_short_put(ntb + 16, 12);
+    count = ntb_parse(112, &status, datagrams, lengths, 8);
+    UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 0);
+
+    stepinfo(">>>>>>>>>>>>>>>> Parse: NDP length not a multiple of 4\n");
+    ntb_two_frames_put();
+    _ux_utility_short_put(ntb + 16, 18);
+    count = ntb_parse(112, &status, datagrams, lengths, 8);
     UX_TEST_ASSERT(status == UX_CLASS_MALFORMED_PACKET_RECEIVED_ERROR && count == 0);
 
     stepinfo(">>>>>>>>>>>>>>>> Parse: misaligned NDP\n");
@@ -314,6 +345,7 @@ ULONG                                   i;
     /* NTH16 (12) + NDP16 for 4 datagrams (28) = 40 bytes.  */
     UX_TEST_ASSERT(_ux_device_class_cdc_ncm_ntb16_build_add(&builder, 89) == UX_NULL);
     UX_TEST_ASSERT(_ux_device_class_cdc_ncm_ntb16_build_add(&builder, 0) == UX_NULL);
+    UX_TEST_ASSERT(_ux_device_class_cdc_ncm_ntb16_build_add(&builder, 129) == UX_NULL);
     UX_TEST_ASSERT(_ux_device_class_cdc_ncm_ntb16_build_add(&builder, 88) == ntb + 40);
     UX_TEST_ASSERT(builder.ux_device_class_cdc_ncm_ntb16_builder_datagrams == 1);
 

@@ -45,15 +45,6 @@ UX_COMPILE_TIME_ASSERT(UX_DEVICE_CLASS_CDC_NCM_NTB_OUT_MAX_SIZE >= (UX_DEVICE_CL
 /* An IN NTB must hold the NTH16, the NDP16 and a maximum sized Ethernet frame.  */
 UX_COMPILE_TIME_ASSERT(UX_DEVICE_CLASS_CDC_NCM_NTB_IN_MIN_SIZE >= (UX_DEVICE_CLASS_CDC_NCM_NTH16_LENGTH + UX_DEVICE_CLASS_CDC_NCM_NDP16_HEADER_LENGTH + ((UX_DEVICE_CLASS_CDC_NCM_NTB_IN_MAX_DATAGRAMS + 1) * UX_DEVICE_CLASS_CDC_NCM_NDP16_ENTRY_LENGTH) + UX_DEVICE_CLASS_CDC_NCM_NTB_DATAGRAM_DIVISOR + UX_DEVICE_CLASS_CDC_NCM_ETHERNET_MAX_FRAME_LENGTH), UX_DEVICE_CLASS_CDC_NCM_NTB_IN_MAX_DATAGRAMS_too_large)
 
-/* Without class owned buffers the NTBs are transferred through the endpoint buffers of the stack.  */
-#if UX_DEVICE_ENDPOINT_BUFFER_OWNER == 0
-UX_COMPILE_TIME_ASSERT(UX_DEVICE_CLASS_CDC_NCM_NTB_IN_MAX_SIZE <= UX_SLAVE_REQUEST_DATA_MAX_LENGTH, UX_SLAVE_REQUEST_DATA_MAX_LENGTH_too_small_for_NTB_IN)
-UX_COMPILE_TIME_ASSERT(UX_DEVICE_CLASS_CDC_NCM_NTB_OUT_MAX_SIZE <= UX_SLAVE_REQUEST_DATA_MAX_LENGTH, UX_SLAVE_REQUEST_DATA_MAX_LENGTH_too_small_for_NTB_OUT)
-#endif
-
-/* GET_NTB_PARAMETERS is answered through the control endpoint buffer.  */
-UX_COMPILE_TIME_ASSERT(UX_DEVICE_CLASS_CDC_NCM_NTB_PARAMETERS_LENGTH <= UX_SLAVE_REQUEST_CONTROL_MAX_LENGTH, UX_SLAVE_REQUEST_CONTROL_MAX_LENGTH_too_small)
-
 
 /**************************************************************************/
 /*                                                                        */
@@ -95,8 +86,14 @@ UINT                                    mutex_created =  UX_FALSE;
 UINT                                    event_flags_created =  UX_FALSE;
 UINT                                    bulkin_thread_created =  UX_FALSE;
 UINT                                    bulkout_thread_created =  UX_FALSE;
-UINT                                    interrupt_thread_created =  UX_FALSE;
 
+    /* The stack endpoint buffers must hold the NTBs and the NTB parameters. This is checked here
+       because applications that do not use the class may build it with smaller buffers.  */
+    if (UX_DEVICE_CLASS_CDC_NCM_STACK_BUFFERS_TOO_SMALL)
+    {
+        _ux_system_error_handler(UX_SYSTEM_LEVEL_THREAD, UX_SYSTEM_CONTEXT_CLASS, UX_FUNCTION_NOT_SUPPORTED);
+        return(UX_FUNCTION_NOT_SUPPORTED);
+    }
 
     class_ptr =  command -> ux_slave_class_command_class_ptr;
     cdc_ncm_parameter =  command -> ux_slave_class_command_parameter;
@@ -190,7 +187,6 @@ UINT                                    interrupt_thread_created =  UX_FALSE;
                     UX_THREAD_PRIORITY_CLASS, UX_NO_TIME_SLICE, UX_DONT_START);
         if (status == UX_SUCCESS)
         {
-            interrupt_thread_created =  UX_TRUE;
             UX_THREAD_EXTENSION_PTR_SET(&(cdc_ncm -> ux_device_class_cdc_ncm_interrupt_thread), class_ptr)
         }
         else
@@ -209,8 +205,6 @@ UINT                                    interrupt_thread_created =  UX_FALSE;
     }
 
     /* Free the resources allocated so far.  */
-    if (interrupt_thread_created)
-        _ux_device_thread_delete(&cdc_ncm -> ux_device_class_cdc_ncm_interrupt_thread);
     if (bulkout_thread_created)
         _ux_device_thread_delete(&cdc_ncm -> ux_device_class_cdc_ncm_bulkout_thread);
     if (bulkin_thread_created)

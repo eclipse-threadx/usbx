@@ -91,8 +91,7 @@ USHORT                      interface_number;
                                    UX_OR_CLEAR, &actual_flags, UX_WAIT_FOREVER);
 
         endpoint =  cdc_ncm -> ux_device_class_cdc_ncm_interrupt_endpoint;
-        if ((device -> ux_slave_device_state != UX_DEVICE_CONFIGURED) || (endpoint == UX_NULL) ||
-            (cdc_ncm -> ux_device_class_cdc_ncm_interface == UX_NULL))
+        if ((device -> ux_slave_device_state != UX_DEVICE_CONFIGURED) || (endpoint == UX_NULL))
             continue;
 
         transfer_request =  &endpoint -> ux_slave_endpoint_transfer_request;

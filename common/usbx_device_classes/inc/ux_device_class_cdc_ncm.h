@@ -83,6 +83,9 @@ extern   "C" {
 #endif
 
 
+/* When the stack owns the endpoint buffers (UX_DEVICE_ENDPOINT_BUFFER_OWNER is 0), UX_SLAVE_REQUEST_DATA_MAX_LENGTH
+   must not be smaller than both NTB sizes below, otherwise the class cannot be registered.  */
+
 /* Option: maximum size of the NTBs sent to the host (dwNtbInMaxSize). The NCM specification
    requires hosts to select an IN NTB size of at least 2048 bytes, so the value must not be smaller.  */
 #ifndef UX_DEVICE_CLASS_CDC_NCM_NTB_IN_MAX_SIZE
@@ -296,6 +299,18 @@ typedef struct UX_DEVICE_CLASS_CDC_NCM_NTB16_BUILDER_STRUCT
 #define UX_DEVICE_CLASS_CDC_NCM_INTERRUPTIN_BUFFER(ncm)     (UX_DEVICE_CLASS_CDC_NCM_BULKIN_BUFFER(ncm)  + UX_DEVICE_CLASS_CDC_NCM_BULKIN_BUFFER_SIZE)
 
 
+/* Define the check of the endpoint buffers owned by the stack.  */
+#if UX_DEVICE_ENDPOINT_BUFFER_OWNER == 0
+#define UX_DEVICE_CLASS_CDC_NCM_STACK_BUFFERS_TOO_SMALL                                 \
+    ((UX_DEVICE_CLASS_CDC_NCM_NTB_IN_MAX_SIZE > UX_SLAVE_REQUEST_DATA_MAX_LENGTH) ||    \
+     (UX_DEVICE_CLASS_CDC_NCM_NTB_OUT_MAX_SIZE > UX_SLAVE_REQUEST_DATA_MAX_LENGTH) ||   \
+     (UX_DEVICE_CLASS_CDC_NCM_NTB_PARAMETERS_LENGTH > UX_SLAVE_REQUEST_CONTROL_MAX_LENGTH))
+#else
+#define UX_DEVICE_CLASS_CDC_NCM_STACK_BUFFERS_TOO_SMALL                                 \
+    (UX_DEVICE_CLASS_CDC_NCM_NTB_PARAMETERS_LENGTH > UX_SLAVE_REQUEST_CONTROL_MAX_LENGTH)
+#endif
+
+
 /* Define Device CDC NCM Class prototypes.  */
 
 UINT  _ux_device_class_cdc_ncm_activate(UX_SLAVE_CLASS_COMMAND *command);
@@ -310,6 +325,7 @@ VOID  _ux_device_class_cdc_ncm_bulkin_thread(ULONG cdc_ncm_class);
 VOID  _ux_device_class_cdc_ncm_bulkout_thread(ULONG cdc_ncm_class);
 VOID  _ux_device_class_cdc_ncm_interrupt_thread(ULONG cdc_ncm_class);
 VOID  _ux_device_class_cdc_ncm_function_reset(UX_DEVICE_CLASS_CDC_NCM *cdc_ncm);
+VOID  _ux_device_class_cdc_ncm_xmit_queue_flush(UX_DEVICE_CLASS_CDC_NCM *cdc_ncm);
 
 VOID  _ux_device_class_cdc_ncm_ntb16_parse_start(UX_DEVICE_CLASS_CDC_NCM_NTB16_PARSER *parser, UCHAR *block, ULONG transfer_length);
 UINT  _ux_device_class_cdc_ncm_ntb16_parse_next(UX_DEVICE_CLASS_CDC_NCM_NTB16_PARSER *parser, UCHAR **datagram, ULONG *datagram_length);
