@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -60,6 +61,7 @@
 /*                                                                        */
 /*    _ux_device_stack_tasks_run            Run device tasks              */
 /*    _ux_host_stack_tasks_run              Run host tasks                */
+/*    _ux_otg_tasks_run                     Run OTG tasks                 */
 /*                                                                        */
 /*  CALLED BY                                                             */
 /*                                                                        */
@@ -74,7 +76,7 @@ UINT _ux_system_tasks_run(VOID)
 #if defined(UX_HOST_STANDALONE) && !defined(UX_DEVICE_SIDE_ONLY)
     _ux_host_stack_tasks_run();
 #endif
-#if defined(UX_OTG_STANDALONE) && defined(UX_OTG_SUPPORT)
+#if defined(UX_OTG_SUPPORT) && defined(UX_OTG_STANDALONE) && !defined(UX_DEVICE_SIDE_ONLY)
     _ux_otg_tasks_run();
 #endif
 

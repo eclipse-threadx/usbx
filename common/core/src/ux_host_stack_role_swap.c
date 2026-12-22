@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -73,6 +74,9 @@ UINT  _ux_host_stack_role_swap(UX_DEVICE *device)
     return(UX_FUNCTION_NOT_SUPPORTED);
 #else
 
+#if defined(UX_HOST_STANDALONE)
+UX_INTERRUPT_SAVE_AREA
+#endif
 UX_ENDPOINT     *control_endpoint;
 UX_TRANSFER     *transfer_request;
 UINT            status;
@@ -81,9 +85,26 @@ UINT            status;
     control_endpoint =  &device -> ux_device_control_endpoint;
     transfer_request =  &control_endpoint -> ux_endpoint_transfer_request;
 
+#if defined(UX_HOST_STANDALONE)
+
+    /* Lock the device and its control endpoint until the transfer completes.  */
+    UX_DISABLE
+    if ((device -> ux_device_flags & UX_DEVICE_FLAG_LOCK) ||
+        (transfer_request -> ux_transfer_request_flags & UX_TRANSFER_FLAG_LOCK))
+    {
+        UX_RESTORE
+        return(UX_BUSY);
+    }
+    device -> ux_device_flags |= UX_DEVICE_FLAG_LOCK;
+    transfer_request -> ux_transfer_request_flags |=
+        (UX_TRANSFER_FLAG_LOCK | UX_TRANSFER_FLAG_AUTO_DEVICE_UNLOCK | UX_TRANSFER_FLAG_AUTO_WAIT);
+    UX_RESTORE
+#else
+
     /* Protect the control endpoint semaphore here.  It will be unprotected in the
        transfer request function.  */
     status =  _ux_host_semaphore_get(&device -> ux_device_protection_semaphore, UX_WAIT_FOREVER);
+#endif
 
     /* Perform a SET_FEATURE on this device to inform the it we are ready to change role.  */
     transfer_request -> ux_transfer_request_requested_length =  0;
@@ -94,6 +115,14 @@ UINT            status;
 
     /* Send request to HCD layer.  */
     status =  _ux_host_stack_transfer_request(transfer_request);
+
+#if defined(UX_HOST_STANDALONE)
+    transfer_request -> ux_transfer_request_flags &= ~UX_TRANSFER_FLAG_AUTO_WAIT;
+
+    /* Removing the device clears the transfer request, which then reads as successful.  */
+    if (device -> ux_device_handle == UX_UNUSED)
+        status =  UX_DEVICE_HANDLE_UNKNOWN;
+#endif
 
     /* If the status fails, simply ignore the command but do not proceed.  */
     if (status != UX_SUCCESS)
