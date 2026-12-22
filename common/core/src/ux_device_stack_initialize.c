@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -45,6 +46,7 @@ UCHAR _ux_system_slave_class_audio_name[] =                                 "ux_
 UCHAR _ux_system_device_class_printer_name[] =                              "ux_device_class_printer";
 UCHAR _ux_system_device_class_ccid_name[] =                                 "ux_device_class_ccid";
 UCHAR _ux_system_device_class_video_name[] =                                "ux_device_class_video";
+UCHAR _ux_system_device_class_cdc_ncm_name[] =                              "ux_device_class_cdc_ncm";
 
 /* Define USBX Host variable.  */
 UX_SYSTEM_SLAVE *_ux_system_slave;

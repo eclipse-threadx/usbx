@@ -139,6 +139,7 @@ extern UCHAR _ux_system_slave_class_dfu_name[];
 
 extern UCHAR _ux_system_device_class_printer_name[];
 extern UCHAR _ux_system_device_class_ccid_name[];
+extern UCHAR _ux_system_device_class_cdc_ncm_name[];
 
 #if defined(UX_HOST_SIDE_ONLY)
 #define _ux_system_host_tasks_run      _ux_host_stack_tasks_run
