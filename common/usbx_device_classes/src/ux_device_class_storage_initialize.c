@@ -214,7 +214,10 @@ ULONG                                   lun_index;
 
 #if !defined(UX_DEVICE_STANDALONE)
     if (class_inst -> ux_slave_class_thread_stack != UX_NULL)
-        _ux_utility_memory_free(&class_inst -> ux_slave_class_thread_stack);
+    {
+        _ux_utility_memory_free(class_inst -> ux_slave_class_thread_stack);
+        class_inst -> ux_slave_class_thread_stack = UX_NULL;
+    }
 #endif
 
 #if UX_DEVICE_ENDPOINT_BUFFER_OWNER == 1
