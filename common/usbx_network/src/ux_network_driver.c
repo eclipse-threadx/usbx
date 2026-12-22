@@ -8,6 +8,7 @@
  *
  * SPDX-License-Identifier: MIT
  **************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 
 /**************************************************************************/
@@ -169,6 +170,10 @@ UINT    i;
     /* Did we reach the max number of instance ? */
     if (i == USB_NETWORK_DEVICE_MAX_INSTANCES)
     {
+
+        /* The caller has no network device, its handle may be left from an earlier activation.  */
+        if (ux_network_handle)
+            *ux_network_handle = UX_NULL;
 
         /* Report error to application.  */
         _ux_system_error_handler(UX_SYSTEM_LEVEL_THREAD, UX_SYSTEM_CONTEXT_CLASS, UX_MEMORY_INSUFFICIENT);
@@ -723,8 +728,9 @@ USB_NETWORK_DEVICE_TYPE *usb_network_device_ptr = (USB_NETWORK_DEVICE_TYPE*) ux_
 ULONG           packet_type;
 NX_IP           *nx_ip;
 
-    /* Check the state of the Link.  */
-    if (usb_network_device_ptr -> ux_network_device_link_status != NX_TRUE)
+    /* Check the state of the Link. There is no link without a network device.  */
+    if ((usb_network_device_ptr == UX_NULL) ||
+        (usb_network_device_ptr -> ux_network_device_link_status != NX_TRUE))
     {
 
         /* Link down, throw away packet.  */
@@ -856,6 +862,10 @@ VOID _ux_network_driver_link_up(VOID *ux_network_handle)
 
 USB_NETWORK_DEVICE_TYPE *usb_network_device_ptr = (USB_NETWORK_DEVICE_TYPE*)ux_network_handle;
 
+    /* Check if the handle exists.  */
+    if (usb_network_device_ptr == UX_NULL)
+        return;
+
     /* The USB side of the link is UP.  */
     usb_network_device_ptr -> ux_network_device_usb_link_up = NX_TRUE;
 
@@ -908,6 +918,10 @@ VOID _ux_network_driver_link_down(VOID *ux_network_handle)
 {
 
 USB_NETWORK_DEVICE_TYPE *usb_network_device_ptr = (USB_NETWORK_DEVICE_TYPE*)ux_network_handle;
+
+    /* Check if the handle exists.  */
+    if (usb_network_device_ptr == UX_NULL)
+        return;
 
     /* Set the USB link status.  */
     usb_network_device_ptr -> ux_network_device_usb_link_up = NX_FALSE;
