@@ -1,0 +1,122 @@
+name: USBX Static Analysis
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev, master]
+    paths:
+      - 'common/**'
+      - 'ports/**'
+      - 'CMakeLists.txt'
+      - 'test/cmake/usbx/**'
+      - 'test/cmake/libs/**'
+      - 'scripts/build.sh'
+      - 'scripts/install.sh'
+      - '.github/workflows/static_analysis.yml'
+  pull_request:
+    branches: [dev, master]
+    paths:
+      - 'common/**'
+      - 'ports/**'
+      - 'CMakeLists.txt'
+      - 'test/cmake/usbx/**'
+      - 'test/cmake/libs/**'
+      - 'scripts/build.sh'
+      - 'scripts/install.sh'
+      - '.github/workflows/static_analysis.yml'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  codeql:
+    name: CodeQL / ${{ matrix.component }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - core
+          - device-audio
+          - device-ccid
+          - device-cdc-acm
+          - device-cdc-ecm
+          - device-dfu
+          - device-hid
+          - device-pima
+          - device-printer
+          - device-rndis
+          - device-storage
+          - device-video
+          - host-asix
+          - host-audio
+          - host-cdc-acm
+          - host-cdc-ecm
+          - host-gser
+          - host-hid
+          - host-hub
+          - host-pima
+          - host-printer
+          - host-prolific
+          - host-storage
+          - host-swar
+          - host-video
+          - controller-ehci
+          - controller-ohci
+          - usbx_network
+          - usbx_pictbridge
+    concurrency:
+      group: static-analysis-${{ github.ref }}-${{ matrix.component }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out USBX
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set CodeQL component scope
+        run: |
+          case '${{ matrix.component }}' in
+            device-*|host-*)
+              class_type="${{ matrix.component }}"
+              class_type="${class_type%%-*}"
+              class_name="${{ matrix.component }}"
+              class_name="${class_name#*-}"
+              class_name="$(printf '%s' "$class_name" | tr '-' '_')"
+              printf 'paths:\n  - common/usbx_%s_classes/src/ux_%s_class_%s*.c\n  - common/usbx_%s_classes/inc/ux_%s_class_%s*.h\n' "$class_type" "$class_type" "$class_name" "$class_type" "$class_type" "$class_name" > codeql-config.yml
+              ;;
+            controller-*)
+              controller="${{ matrix.component }}"
+              controller="${controller#controller-}"
+              printf 'paths:\n  - common/usbx_host_controllers/src/ux_hcd_%s_*.c\n  - common/usbx_host_controllers/inc/ux_hcd_%s.h\n' "$controller" "$controller" > codeql-config.yml
+              ;;
+            *)
+              printf 'paths:\n  - common/%s/**\n' '${{ matrix.component }}' > codeql-config.yml
+              ;;
+          esac
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: c-cpp
+          queries: security-and-quality
+          config-file: codeql-config.yml
+
+      - name: Install build dependencies
+        run: scripts/install.sh
+
+      - name: Build USBX
+        run: ENABLE_64=1 scripts/build.sh generic_build
+
+      - name: Analyze
+        id: analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: CodeQL-${{ matrix.component }}
+          upload: false
+
+      - name: Upload SARIF
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: ${{ steps.analyze.outputs.sarif-output }}
+          category: CodeQL-${{ matrix.component }}
