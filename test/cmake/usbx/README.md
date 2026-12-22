@@ -47,8 +47,10 @@ Available diagnostics and coverage survive failing tests; missing coverage itsel
 fails the runner. Full-suite line and branch floors are in `coverage-floors.json`.
 Standalone polling produces more than six billion positive hits in a single
 profile. Direct GCC 14 output confirms balanced loop counts. Collection uses a
-2^40 suspicious-hit threshold instead of gcovr's default 2^32 heuristic; negative
-counts and parse errors remain fatal, and no lines are ignored to obtain a report.
+2^40 suspicious-hit threshold instead of gcovr's default 2^32 heuristic; other
+parse errors remain fatal. gcov derives some counts from others, so a single lost hit
+can leave a line that never ran at -1. Collection reports a negative count as zero, so
+the line counts as uncovered, and prints a warning.
 
 Only successful complete runs on `master` can deploy Pages. Callers grant the
 permissions required for GitHub to validate the pinned reusable workflow's

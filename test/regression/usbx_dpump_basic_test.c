@@ -8,12 +8,14 @@
 /*                                                                         */
 /* SPDX-License-Identifier: MIT                                            */
 /***************************************************************************/
+// Portions of this file were generated with AI assistance.
 
 /* This test is designed to test the simple dpump host/device class operation.  */
 
 #include <stdio.h>
 #include "tx_api.h"
 #include "ux_api.h"
+#include "ux_device_stack.h"
 #include "ux_system.h"
 #include "ux_utility.h"
 #include "ux_host_class_dpump.h"
@@ -518,8 +520,8 @@ UINT    dpump_device_state = UX_STATE_RESET;
     {
 #if defined(UX_DEVICE_STANDALONE)
 
-        /* Run device tasks.  */
-        ux_system_tasks_run();
+        /* Keep host polling in the host simulation thread.  */
+        (VOID) _ux_device_stack_tasks_run();
 
         /* DPUMP echo state machine.  */
         switch(dpump_device_state)
