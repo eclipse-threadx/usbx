@@ -156,6 +156,7 @@ target_sources(${PROJECT_NAME} PRIVATE
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_host_stack_transfer_request_abort.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_host_stack_transfer_run.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_host_stack_uninitialize.c
+	${CMAKE_CURRENT_LIST_DIR}/src/ux_otg_tasks_run.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_system_error_handler.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_system_initialize.c
 	${CMAKE_CURRENT_LIST_DIR}/src/ux_system_tasks_run.c
