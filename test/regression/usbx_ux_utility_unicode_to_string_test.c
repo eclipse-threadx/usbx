@@ -35,6 +35,7 @@
 #include "ux_test_dcd_sim_slave.h"
 #include "ux_test_hcd_sim_host.h"
 #include "ux_test_utility_sim.h"
+#include "ux_test.h"
 
 
 /* Define USBX test constants.  */
@@ -337,62 +338,53 @@ CHAR                            *memory_pointer;
 }
 
 
+#define MAX_STRING_LENGTH 254
+
+static void check_string_conversion(UINT length)
+{
+static UCHAR source[MAX_STRING_LENGTH + 1];
+static UCHAR unicode[1 + 2 * (MAX_STRING_LENGTH + 1) + 1];
+static UCHAR decoded[MAX_STRING_LENGTH + 2];
+UINT i;
+
+    for (i = 0; i < length; i++)
+    {
+        source[i] = (UCHAR)('A' + i % 26);
+    }
+    source[length] = 0;
+
+    _ux_utility_memory_set(unicode, 0xff, sizeof(unicode));
+    _ux_utility_string_to_unicode(source, unicode);
+    UX_TEST_ASSERT(unicode[0] == length + 1);
+    for (i = 0; i <= length; i++)
+    {
+        UX_TEST_ASSERT(unicode[1 + 2 * i] == source[i]);
+        UX_TEST_ASSERT(unicode[2 + 2 * i] == 0);
+    }
+    for (i = 1 + 2 * (length + 1); i < sizeof(unicode); i++)
+    {
+        UX_TEST_ASSERT(unicode[i] == 0xff);
+    }
+
+    /* The decoder also accepts a count that excludes the terminator. */
+    unicode[0] = (UCHAR)length;
+    _ux_utility_memory_set(decoded, 0xff, sizeof(decoded));
+    _ux_utility_unicode_to_string(unicode, decoded);
+    for (i = 0; i <= length; i++)
+    {
+        UX_TEST_ASSERT(decoded[i] == source[i]);
+    }
+    for (; i < sizeof(decoded); i++)
+    {
+        UX_TEST_ASSERT(decoded[i] == 0xff);
+    }
+}
+
 static void  ux_test_thread_simulation_0_entry(ULONG arg)
 {
-
-
-#define     TEST_STR     "12345"
-#define     TEST_STR_LEN (sizeof(TEST_STR)) /* Including null terminator */
-UCHAR       test_str[] = TEST_STR;
-UCHAR       s_buffer[16];
-UCHAR       u_buffer[16 * 2 + 1];
-INT         i, j;
-
-    _ux_utility_memory_set(s_buffer, 0xFF, sizeof(s_buffer));
-    _ux_utility_memory_set(u_buffer, 0xFF, sizeof(u_buffer));
-
-    _ux_utility_string_to_unicode(test_str, (UCHAR *)u_buffer);
-    if (u_buffer[0] != TEST_STR_LEN)
-    {
-        printf("ERROR #%d: expected 0x%x but got 0x%x\n", __LINE__, TEST_STR_LEN, u_buffer[0]);
-    }
-    for (i = 0, j = 1; i < TEST_STR_LEN; i ++, j += 2)
-    {
-        if (test_str[i] != u_buffer[j])
-        {
-            printf("ERROR #%d: expected 0x%x but got 0x%x\n", __LINE__, test_str[i], u_buffer[j]);
-        }
-        if (0x0 != u_buffer[j + 1])
-        {
-            printf("ERROR #%d: expected 0x%x but got 0x%x\n", __LINE__, 0, u_buffer[j + 1]);
-        }
-    }
-    for (; j < sizeof(u_buffer); j ++)
-    {
-        if (0xFF != u_buffer[j])
-        {
-            printf("ERROR #%d: expected 0x%x but got 0x%x\n", __LINE__, 0xFF, s_buffer[j]);
-        }
-    }
-
-    /* Modify unicode length to exclude null-terminator. */
-    /* Here additional null terminator always pend to string end. */
-    *u_buffer = (*u_buffer) - 1;
-    _ux_utility_unicode_to_string((UCHAR *)u_buffer, s_buffer);
-    for (i = 0; i < TEST_STR_LEN; i ++)
-    {
-        if (test_str[i] != s_buffer[i])
-        {
-            printf("ERROR #%d: expected 0x%x but got 0x%x\n", __LINE__, test_str[i], s_buffer[i]);
-        }
-    }
-    for (; i < sizeof(s_buffer); i ++)
-    {
-        if (0xFF != s_buffer[i])
-        {
-            printf("ERROR #%d: expected 0x%x but got 0x%x\n", __LINE__, 0xFF, s_buffer[i]);
-        }
-    }
+    check_string_conversion(0);
+    check_string_conversion(5);
+    check_string_conversion(MAX_STRING_LENGTH);
 
     /* Sleep for a tick to make sure everything is complete.  */
     tx_thread_sleep(1);
