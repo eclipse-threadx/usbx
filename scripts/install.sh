@@ -14,6 +14,8 @@
 
 set -euo pipefail
 
+. "$(dirname "$(realpath "$0")")/ci_apt.sh"
+
 retry() {
     local attempt
     for attempt in 1 2 3; do
@@ -27,10 +29,7 @@ retry() {
     return 1
 }
 
-apt_options=(-o Acquire::Retries=3 -o DPkg::Lock::Timeout=60)
-if ! retry sudo timeout 150 apt-get "${apt_options[@]}" update; then
-    echo "Package index update failed; package installation will verify availability." >&2
-fi
+ci_apt_update
 # CMake is installed only when none is on PATH. A GitHub runner image carries a
 # newer one in /usr/local/bin, which shadows the apt package.
 packages=(gcc-14 gcc-14-multilib git ninja-build python3-venv
@@ -38,7 +37,7 @@ packages=(gcc-14 gcc-14-multilib git ninja-build python3-venv
 if ! command -v cmake > /dev/null; then
     packages+=(cmake)
 fi
-retry sudo timeout 150 apt-get "${apt_options[@]}" install -y "${packages[@]}"
+ci_apt_install "${packages[@]}"
 
 venv_dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/usbx-ci-venv"
 python3 -m venv "$venv_dir"
